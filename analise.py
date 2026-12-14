@@ -387,7 +387,7 @@ def calcular_numeros(r, etl):
         "fechamentos_por_100_rec": round(100 * rec["fechamentos"].sum() / rec["aberturas"].sum(), 1),
         "pct_mei_aberturas_rec": round(100 * rec["aberturas_mei"].sum() / rec["aberturas"].sum(), 1),
         "pct_mei_fechamentos_rec": round(100 * rec["fechamentos_mei"].sum() / rec["fechamentos"].sum(), 1),
-        "ano_pico_fechamentos": int(pico_fe),
+        "ano_pico_fechamentos": str(int(pico_fe)),  # ano como texto: sem ponto de milhar
         "pico_fechamentos": int(ano.loc[pico_fe, "fechamentos"]),
         "pct_de_oficio_rec": round(ofic_rec, 1),
         "de_oficio_2015": int(ano.loc[2015, "fechamentos_de_oficio"]),

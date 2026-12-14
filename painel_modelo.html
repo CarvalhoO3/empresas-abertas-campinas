@@ -362,7 +362,7 @@ pre.codigo code { font-family: var(--mono); }
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <h1 id="titulo">Quem abre como MEI em Campinas chega menos aos 3 anos de vida?</h1>
+    <h1 id="titulo">O MEI de Campinas chega menos aos 3 anos de vida?</h1>
     <div class="veredito">
       <p class="veredito-num">−$aj_gap<small>pontos de sobrevivência de 3 anos</small></p>
       <p class="veredito-txt">Comparei cada MEI só com matrizes abertas no mesmo ano e na mesma atividade. Dos abertos de $sob3_coortes, <span class="grifo">$aj_pct_mei% dos MEI chegaram aos 3 anos sem baixa, contra $aj_pct_nao_mei% dos demais</span>.<span class="veredito-ic">Intervalo de 95%: de $aj_gap_inf a $aj_gap_sup pontos a menos. Sem esse ajuste, a distância seria de $mei_gap pontos.</span></p>
@@ -388,7 +388,7 @@ pre.codigo code { font-family: var(--mono); }
       <span class="num">Folha 1 · a pergunta principal</span>
       <h2 id="s0">MEI contra o vizinho da mesma atividade</h2>
       <p class="resposta">Na conta bruta, o MEI fica $mei_gap pontos atrás. Só que MEI e não MEI abrem em atividades diferentes. Comparando dentro do mesmo ano de abertura e da mesma atividade, a distância fica em <strong>$aj_gap pontos</strong>, e aumenta nas aberturas mais recentes.</p>
-      <p class="apoio">$aj_estratos combinações de ano e atividade, com $aj_n_mei MEI ($aj_cobertura_mei% das matrizes MEI abertas no período) e $aj_n_nao_mei matrizes não MEI ($aj_cobertura_nao_mei%). Intervalo por bootstrap com $aj_repeticoes repetições; no teste de Cochran-Mantel-Haenszel, p &lt; 0,001. Os dados mostram a distância, não o motivo dela.</p>
+      <p class="apoio">$aj_estratos combinações de ano e atividade, com $aj_n_mei MEI ($aj_cobertura_mei% das matrizes MEI abertas no período) e $aj_n_nao_mei matrizes não MEI ($aj_cobertura_nao_mei%). Intervalo por bootstrap com $aj_repeticoes repetições; no teste de Cochran-Mantel-Haenszel, p &lt; 0,001. O cadastro não registra por que um negócio fecha, então o motivo da distância fica em aberto.</p>
     </div>
     <div class="painel">
       <p class="painel-titulo">Sobrevivência de 3 anos do MEI menos a dos demais, em pontos<span>Ponto: estimativa. Traço: intervalo de 95%. Quanto mais à esquerda, maior a desvantagem do MEI.</span></p>
@@ -522,7 +522,7 @@ pre.codigo code { font-family: var(--mono); }
       <span class="num">Folha 5 · engenharia de dados</span>
       <h2 id="s4">Como $etl_csv_gb GB viraram $parquet_mb MB</h2>
       <p class="resposta">O arquivo inteiro do CNPJ não cabe na memória de um notebook comum. O ETL baixa um zip por vez, lê o CSV em pedaços de 500 mil linhas direto de dentro do zip e guarda só Campinas.</p>
-      <p class="apoio">Pico de memória medido no processo: $etl_pico_memoria_mb MB. Cada zip é apagado depois de processado, então o disco nunca guarda mais de um arquivo grande.</p>
+      <p class="apoio">Pico de memória medido no processo: $etl_pico_memoria_mb MB. Quando o etl.py roda sozinho, cada zip é apagado depois de processado e o disco guarda um arquivo grande por vez. Na execução que gerou estes números, um script de curl baixou parte dos zips enquanto o ETL rodava.</p>
     </div>
     <div class="painel">
       <ol class="pipeline" aria-label="Etapas do ETL">
@@ -563,12 +563,12 @@ pre.codigo code { font-family: var(--mono); }
       <dl class="feito">
         <div><dt>Fonte</dt><dd><a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">Cadastro Nacional da Pessoa Jurídica (CNPJ)</a>, dados abertos da Receita Federal, arquivos de novembro de 2026 (referência $data_referencia). Nomes das divisões da CNAE pela API do IBGE.</dd></div>
         <div><dt>Licença</dt><dd>Creative Commons Attribution, conforme a <a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">página do conjunto no dados.gov.br</a>. Dados abertos federais também seguem o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a>: uso livre citando a fonte.</dd></div>
-        <div><dt>Recorte</dt><dd>Município 6291 da tabela de municípios da Receita (Campinas/SP; o código do IBGE é outro). Conta estabelecimentos (matriz e filial), não empresas.</dd></div>
+        <div><dt>Recorte</dt><dd>Município 6291 da tabela de municípios da Receita (Campinas/SP; o código do IBGE é outro). A unidade de contagem é o estabelecimento: cada matriz e cada filial conta uma vez.</dd></div>
         <div><dt>Abertura</dt><dd>Ano da data de início da atividade. Cadastros anulados ficam fora.</dd></div>
         <div><dt>Baixa</dt><dd>Situação cadastral baixada, no ano da data da situação. Essa é a data em que a baixa foi registrada: pode vir anos depois do fechamento real, sobretudo nas baixas de ofício, feitas pela Receita em lote.</dd></div>
         <div><dt>MEI</dt><dd>CNPJ com data de opção pelo MEI na tabela do Simples (é ou já foi MEI).</dd></div>
         <div><dt>Comparação justa</dt><dd>Só matrizes (o MEI não tem filial). Cada combinação de ano de abertura e divisão da CNAE é um estrato; a diferença de cada estrato pesa pelo número de MEI nele. O intervalo vem de $aj_repeticoes sorteios de bootstrap dentro dos estratos, com semente fixa.</dd></div>
-        <div><dt>Cuidados</dt><dd>A base é uma foto de hoje: mostra a situação atual de cada estabelecimento, não o histórico. Inaptas e suspensas não entram como baixa. Mudança de endereço para fora de Campinas some da conta da cidade.</dd></div>
+        <div><dt>Cuidados</dt><dd>A base é uma foto de hoje: traz só a situação atual de cada estabelecimento, sem as mudanças anteriores. Inaptas e suspensas não entram como baixa. Mudança de endereço para fora de Campinas some da conta da cidade.</dd></div>
       </dl>
       <div class="acoes">
         <a class="botao botao-principal" href="https://github.com/CarvalhoO3/empresas-abertas-campinas">Ver o código no GitHub</a>

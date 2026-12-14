@@ -2,7 +2,7 @@
 
 Português | [English](README.en.md)
 
-Quem atende negócio recém-aberto em Campinas (escritório de contabilidade, banco, programa de apoio ao empreendedor) quer saber se o MEI dura menos do que um negócio comparável. Dura. Comparei cada MEI só com matrizes abertas no mesmo ano e na mesma atividade: dos abertos de 2018 a 2022, 68,6% dos MEI chegaram aos 3 anos sem baixa, contra 82,1% dos demais. A distância é de **13,6 pontos, com intervalo de 95% de 12,6 a 14,5 pontos**. Ela cresce nas aberturas mais recentes: 8,6 pontos para quem abriu em 2019 e 19,2 para quem abriu em 2022.
+Quem atende negócio recém-aberto em Campinas (escritório de contabilidade, banco, programa de apoio ao empreendedor) quer saber se o MEI dura menos. Nos dados do CNPJ, o MEI chega menos vezes aos 3 anos sem baixa registrada do que uma matriz não MEI aberta no mesmo ano e na mesma divisão da CNAE (2 dígitos): dos abertos de 2018 a 2022, 68,6% dos MEI chegaram aos 3 anos sem baixa, contra 82,1% dos demais. A distância é de **13,6 pontos, com intervalo de 95% de 12,6 a 14,5 pontos**. Ela cresce nas aberturas mais recentes: 8,6 pontos para quem abriu em 2019 e 19,2 para quem abriu em 2022. Empresa inapta ou suspensa conta como viva, e os outros limites estão em [Onde esta conta pode enganar](#onde-esta-conta-pode-enganar).
 
 ![Diferença de sobrevivência de 3 anos entre MEI e não MEI, com intervalo de 95%](graficos/mei_ajustado.png)
 
@@ -62,7 +62,7 @@ A diferença é calculada antes de arredondar as porcentagens, por isso 82,1 men
 
 O intervalo vem de um bootstrap estratificado com 10.000 repetições e semente fixa (função `comparacao_justa` no `analise.py`). Em cada repetição, o número de sobreviventes de cada grupo, em cada estrato, é sorteado de novo com o tamanho e a taxa observados, e a diferença ajustada é refeita. O intervalo vai do percentil 2,5 ao 97,5.
 
-Para testar se a distância poderia ser acaso, usei o teste de Cochran-Mantel-Haenszel, que compara os dois grupos dentro de cada estrato antes de somar. A estatística deu 1.231,5, com valor-p abaixo de 0,001. A razão de chances de Mantel-Haenszel ficou em 0,47: dentro do mesmo estrato, a chance de um MEI chegar aos 3 anos sem baixa é menos da metade da chance de um não MEI. O teste bruto de duas proporções, sem estratos, está em [`resultados/10_teste_mei.csv`](resultados/10_teste_mei.csv).
+Para testar se a distância poderia ser acaso, usei o teste de Cochran-Mantel-Haenszel, que compara os dois grupos dentro de cada estrato antes de somar. A estatística deu 1.231,5, com valor-p abaixo de 0,001. A razão de chances (odds) de Mantel-Haenszel ficou em 0,47. A odds compara quem chegou aos 3 anos sem baixa com quem não chegou: dentro do mesmo estrato, essa relação no MEI é 0,47 vez a do não MEI. Ela não se lê como probabilidade, que é a conta dos 68,6% e 82,1% acima. O teste bruto de duas proporções, sem estratos, está em [`resultados/10_teste_mei.csv`](resultados/10_teste_mei.csv).
 
 O cadastro cobre todos os estabelecimentos de Campinas, sem amostragem. O intervalo mede quanto o resultado mudaria se as mesmas condições gerassem outras turmas de negócios; ele não deve ser lido como margem de erro de pesquisa. E nenhum desses números diz por que o MEI fecha mais.
 
@@ -78,7 +78,7 @@ Receita Federal: 11 zips (5,38 GB)
 
 - [`etl.py`](etl.py) lê só as colunas usadas, fica com Campinas, grava Parquet e apaga o zip antes do próximo. Foram 74.373.417 linhas de estabelecimentos e 51.328.896 do Simples, em 65,2 minutos de processamento. Cada arquivo fica registrado em [`resultados/etl_log.csv`](resultados/etl_log.csv), com tamanho, linhas, tempo e pico de memória.
 - [`analise.py`](analise.py) marca MEI, divisão e seção da CNAE, cria o banco, roda as consultas em ordem e grava cada resultado em `resultados/`. Todo número do painel e deste README sai desses arquivos.
-- [`sql/00_qualidade.sql`](sql/00_qualidade.sql) roda antes das contas, com 8 testes: nenhum CNPJ repetido, nenhuma data de início vazia, nenhuma CNAE fora da tabela. Ele achou 5 estabelecimentos com início no futuro e 2 baixados antes de abrir, poucos para mudar alguma conta.
+- [`sql/00_qualidade.sql`](sql/00_qualidade.sql) roda antes das contas, com 7 testes e a contagem de estabelecimentos lidos: nenhum CNPJ repetido, nenhuma data de início vazia, nenhuma CNAE fora da tabela. Ele achou 5 estabelecimentos com início no futuro e 2 baixados antes de abrir, poucos para mudar alguma conta.
 
 As outras consultas também usam CTE e janela. A [`sql/02_por_ano.sql`](sql/02_por_ano.sql) soma o saldo acumulado com `SUM() OVER (ORDER BY ano)`, e a [`sql/04_ranking_divisoes.sql`](sql/04_ranking_divisoes.sql) ordena as 83 atividades com `RANK()` e calcula a parte de cada uma com `SUM() OVER ()`. Trecho de `resultados/02_por_ano.csv`:
 

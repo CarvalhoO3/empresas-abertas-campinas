@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 linkedin.txt
 linkedin-imagem.png
+
+# script local da imagem do LinkedIn, fora do repositório
+imagem_linkedin.py

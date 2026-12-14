@@ -2,7 +2,7 @@
 
 [Português](README.md) | English
 
-Anyone serving newly opened businesses in Campinas, São Paulo (accounting firms, banks, small business programs) wants to know whether an MEI, Brazil's simplified micro-entrepreneur regime, lasts less than a comparable business. It does. I compared each MEI only with head offices opened in the same year and in the same activity: among those opened from 2018 to 2022, 68.6% of MEI reached 3 years without a closure on record, against 82.1% of the others. The gap is **13.6 percentage points, with a 95% interval of 12.6 to 14.5 points**. It grows in the more recent cohorts: 8.6 points for businesses opened in 2019 and 19.2 for those opened in 2022.
+Anyone serving newly opened businesses in Campinas, São Paulo (accounting firms, banks, small business programs) wants to know whether an MEI, Brazil's simplified micro-entrepreneur regime, lasts less. In the CNPJ data, MEI businesses reach year 3 without a closure on record less often than non-MEI head offices opened in the same year and in the same 2-digit CNAE division: among those opened from 2018 to 2022, 68.6% of MEI reached 3 years without a closure on record, against 82.1% of the others. The gap is **13.6 percentage points, with a 95% interval of 12.6 to 14.5 points**. It grows in the more recent cohorts: 8.6 points for businesses opened in 2019 and 19.2 for those opened in 2022. Businesses flagged as inactive or suspended count as alive; the other limits are in [Where this can mislead](#where-this-can-mislead).
 
 ![Three-year survival gap between MEI and non-MEI, with 95% intervals](graficos/mei_ajustado.png)
 
@@ -78,7 +78,7 @@ Federal Revenue: 11 zips (5.38 GB)
 
 - [`etl.py`](etl.py) reads only the columns it needs, keeps Campinas, writes Parquet and deletes each zip before the next one. It read 74,373,417 establishment rows and 51,328,896 rows of the Simples table in 65.2 minutes of processing. Every file is logged in [`resultados/etl_log.csv`](resultados/etl_log.csv) with size, rows, time and peak memory.
 - [`analise.py`](analise.py) flags MEI, CNAE division and section, builds the database, runs the queries in order and writes every result to `resultados/`. Every number in the dashboard and in this README comes from those files.
-- [`sql/00_qualidade.sql`](sql/00_qualidade.sql) runs 8 checks before any analysis: no duplicated CNPJ, no empty start date, no CNAE code outside the table. It found 5 establishments with a start date in the future and 2 closed before opening, too few to change any result.
+- [`sql/00_qualidade.sql`](sql/00_qualidade.sql) runs 7 checks before any analysis, plus a count of the establishments read: no duplicated CNPJ, no empty start date, no CNAE code outside the table. It found 5 establishments with a start date in the future and 2 closed before opening, too few to change any result.
 
 The other queries use CTEs and window functions too: [`sql/02_por_ano.sql`](sql/02_por_ano.sql) builds a running balance with `SUM() OVER (ORDER BY ano)` and [`sql/04_ranking_divisoes.sql`](sql/04_ranking_divisoes.sql) ranks the 83 activities with `RANK()` and `SUM() OVER ()`. From 2021 to 2025 Campinas had 179,604 openings and 93,623 closures, or 52.1 closures for every 100 openings.
 
