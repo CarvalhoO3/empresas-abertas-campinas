@@ -9,7 +9,9 @@ O que este script faz:
    da CNAE (apoio/cnae_divisoes.csv) e grava um banco SQLite (dados/campinas.sqlite).
 2. Roda as consultas da pasta sql/ e salva cada resultado em resultados/.
 3. Gera os gráficos em graficos/.
-4. Escreve resultados/numeros.json, resultados/conclusoes.md, o bloco de
+4. Compara MEI e não MEI de forma justa (mesmo ano de abertura e mesma atividade),
+   com intervalo de confiança por bootstrap e teste de Cochran-Mantel-Haenszel.
+5. Escreve resultados/numeros.json, resultados/conclusoes.md, o bloco de
    conclusões do README.md e o painel.html (a partir de painel_modelo.html).
 
 Como rodar:  python -I analise.py
@@ -26,6 +28,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -56,7 +59,10 @@ MOTIVOS = {
                                "81", "93"},
 }
 
-COBALTO, TINTA, CINZA, AMARELO, PAPEL = "#2B45D8", "#18202D", "#7D8696", "#F2C230", "#F7F8F5"
+# Mesmas cores do painel: verde para aberturas, terracota para baixas, papel creme
+VERDE, TINTA, TERRACOTA, CINZA, PAPEL = "#0B6E4F", "#14231C", "#B5482A", "#8A8F86", "#FBF8F2"
+SEMENTE = 1412   # semente do bootstrap: os números se repetem a cada execução
+REPETICOES = 10_000
 
 
 # ---------------------------------------------------------------- formatação
@@ -141,8 +147,8 @@ def rodar_consultas(con):
 # ---------------------------------------------------------------- gráficos
 def estilo(ax):
     ax.spines[["top", "right"]].set_visible(False)
-    ax.spines[["left", "bottom"]].set_color("#C5CBC0")
-    ax.tick_params(colors="#475163", labelsize=9)
+    ax.spines[["left", "bottom"]].set_color("#CFC7B6")
+    ax.tick_params(colors="#4E5A52", labelsize=9)
     ax.set_facecolor(PAPEL)
 
 
@@ -156,13 +162,13 @@ def salvar(fig, nome):
 def grafico_serie(ano):
     fig, ax = plt.subplots(figsize=(9, 4.6))
     x = ano["ano"]
-    ax.bar(x - 0.2, ano["aberturas"] / 1000, width=0.4, color=COBALTO, label="Aberturas")
-    ax.bar(x + 0.2, ano["fechamentos"] / 1000, width=0.4, color=CINZA, label="Fechamentos (baixas)")
+    ax.bar(x - 0.2, ano["aberturas"] / 1000, width=0.4, color=VERDE, label="Aberturas")
+    ax.bar(x + 0.2, ano["fechamentos"] / 1000, width=0.4, color=TERRACOTA, label="Fechamentos (baixas)")
     ax.plot(x, ano["saldo"] / 1000, color=TINTA, marker="o", ms=4, lw=1.6, label="Saldo")
     ax.axhline(0, color=TINTA, lw=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels([str(a)[2:] for a in x])
-    ax.set_ylabel("mil estabelecimentos", color="#475163")
+    ax.set_ylabel("mil estabelecimentos", color="#4E5A52")
     ax.set_title("Campinas: estabelecimentos abertos e baixados por ano", loc="left", fontsize=12, fontweight="bold")
     ax.legend(frameon=False, fontsize=9, ncol=3, loc="upper left")
     estilo(ax)
@@ -173,14 +179,14 @@ def grafico_ranking(rank):
     top = pd.concat([rank.head(8), rank.tail(5)])
     top = top.iloc[::-1]
     fig, ax = plt.subplots(figsize=(9, 5.6))
-    cores = [COBALTO if s >= 0 else CINZA for s in top["saldo"]]
+    cores = [VERDE if s >= 0 else TERRACOTA for s in top["saldo"]]
     nomes = [frase(n)[:52] for n in top["divisao_nome"]]
     ax.barh(nomes, top["saldo"] / 1000, color=cores)
     for i, s in enumerate(top["saldo"]):
         ax.text(s / 1000 + (0.15 if s >= 0 else -0.15), i, inteiro(s), va="center",
                 ha="left" if s >= 0 else "right", fontsize=8, color=TINTA)
     ax.axvline(0, color=TINTA, lw=0.8)
-    ax.set_xlabel("saldo (aberturas menos baixas), em mil", color="#475163")
+    ax.set_xlabel("saldo (aberturas menos baixas), em mil", color="#4E5A52")
     ax.set_title(f"Saldo por atividade, {REC_INI} a {ANO_FIM}: as 8 maiores e as 5 menores",
                  loc="left", fontsize=12, fontweight="bold")
     ax.tick_params(axis="y", labelsize=8)
@@ -191,19 +197,47 @@ def grafico_ranking(rank):
 def grafico_sobrevivencia(coorte):
     c = coorte.dropna(subset=["pct_sem_baixa_3_anos"])
     fig, ax = plt.subplots(figsize=(9, 4.2))
-    for col, cor, rot in [("pct_sem_baixa_1_ano", "#8FA0F0", "1 ano"),
-                          ("pct_sem_baixa_3_anos", COBALTO, "3 anos"),
+    for col, cor, rot in [("pct_sem_baixa_1_ano", "#7FB8A4", "1 ano"),
+                          ("pct_sem_baixa_3_anos", VERDE, "3 anos"),
                           ("pct_sem_baixa_5_anos", TINTA, "5 anos")]:
         d = coorte.dropna(subset=[col])
         ax.plot(d["coorte"], d[col], marker="o", ms=4, lw=2, color=cor, label=f"sem baixa depois de {rot}")
     ax.set_ylim(0, 100)
-    ax.set_ylabel("% dos abertos no ano", color="#475163")
+    ax.set_ylabel("% dos abertos no ano", color="#4E5A52")
     ax.set_xticks(c["coorte"])
     ax.set_xticklabels([str(a)[2:] for a in c["coorte"]])
     ax.set_title("Sobrevivência por ano de abertura (sem baixa registrada)", loc="left", fontsize=12, fontweight="bold")
     ax.legend(frameon=False, fontsize=9, loc="lower left")
     estilo(ax)
     salvar(fig, "sobrevivencia_coorte.png")
+
+
+def grafico_mei_ajustado():
+    """Diferença de sobrevivência de 3 anos (MEI menos não MEI) com intervalo de 95%."""
+    bruto = pd.read_csv(RESULTADOS / "10_teste_mei.csv").iloc[0]
+    aj = pd.read_csv(RESULTADOS / "11_mei_ajustado.csv", dtype={"coorte": str})
+    rot = ["Sem ajuste (todos)", "Mesmo ano e atividade"] + [f"Abertos em {c}" for c in aj["coorte"].iloc[1:]]
+    dif = [bruto["diferenca_pp"]] + aj["dif_pp"].tolist()
+    inf = [bruto["ic95_inf_pp"]] + aj["ic95_inf_pp"].tolist()
+    sup = [bruto["ic95_sup_pp"]] + aj["ic95_sup_pp"].tolist()
+    y = list(range(len(rot)))[::-1]
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    for i, (d, a, b) in enumerate(zip(dif, inf, sup)):
+        cor = CINZA if i == 0 else TERRACOTA
+        ax.plot([a, b], [y[i], y[i]], color=cor, lw=3, solid_capstyle="round")
+        ax.plot(d, y[i], "o", color=cor, ms=8 if i == 1 else 6, mec=PAPEL, mew=1.5)
+        ax.text(1.2, y[i], f"{br(d)} ({br(a)} a {br(b)})", va="center", fontsize=8.5, color=TINTA)
+    ax.axhline(y[1] - 0.5, color="#CFC7B6", lw=0.8)
+    ax.axvline(0, color=TINTA, lw=0.8)
+    ax.set_yticks(y)
+    ax.set_yticklabels(rot)
+    ax.set_xlim(5 * math.floor(min(inf) / 5), 0)
+    ax.set_xlabel("pontos percentuais (intervalo de 95%)", color="#4E5A52")
+    ax.set_title("Sobrevivência de 3 anos: MEI menos não MEI, abertos de 2018 a 2022",
+                 loc="left", fontsize=12, fontweight="bold")
+    estilo(ax)
+    ax.spines["right"].set_visible(False)
+    salvar(fig, "mei_ajustado.png")
 
 
 # ---------------------------------------------------------------- estatística
@@ -226,8 +260,73 @@ def teste_mei(mei):
         "ic95_sup_pp": round(100 * (dif + 1.96 * erro), 1),
         "z": round(z, 1), "valor_p": math.erfc(abs(z) / math.sqrt(2)),
     }])
-    res.to_csv(RESULTADOS / "09_teste_mei.csv", index=False, encoding="utf-8")
+    res.to_csv(RESULTADOS / "10_teste_mei.csv", index=False, encoding="utf-8")
     return res.iloc[0]
+
+
+def comparacao_justa(est, con, n_bruto):
+    """MEI x não MEI dentro do mesmo estrato (ano de abertura x divisão da CNAE, só matrizes),
+    a partir de sql/09_mei_estratos.sql.
+
+    Diferença ajustada = soma, nos estratos, de (sobrevivência MEI - sobrevivência não MEI),
+    pesada pela parte dos MEI em cada estrato. Intervalo de 95% por bootstrap estratificado:
+    em cada repetição, sorteia de novo os sobreviventes de cada grupo dentro de cada estrato
+    (binomial com o tamanho e a taxa observados) e refaz a conta. Teste: Cochran-Mantel-Haenszel
+    (as chances de sobreviver são iguais nos dois grupos dentro dos estratos?)."""
+    n1, n0 = est["n_mei"].to_numpy(), est["n_nao_mei"].to_numpy()
+    p1, p0 = est["sob_mei"].to_numpy() / n1, est["sob_nao_mei"].to_numpy() / n0
+    rng = np.random.default_rng(SEMENTE)
+    b1 = rng.binomial(n1, p1, size=(REPETICOES, len(est))) / n1
+    b0 = rng.binomial(n0, p0, size=(REPETICOES, len(est))) / n0
+    linhas = []
+    grupos = [("Todas", np.ones(len(est), bool))] + [
+        (str(c), (est["coorte"] == c).to_numpy()) for c in sorted(est["coorte"].unique())]
+    for nome, m in grupos:
+        w = n1[m] / n1[m].sum()
+        boot = 100 * ((b1[:, m] - b0[:, m]) * w).sum(axis=1)
+        inf, sup = np.percentile(boot, [2.5, 97.5])
+        linhas.append({"coorte": nome, "estratos": int(m.sum()),
+                       "n_mei": int(n1[m].sum()), "n_nao_mei": int(n0[m].sum()),
+                       "pct_mei": round(100 * float((w * p1[m]).sum()), 1),
+                       "pct_nao_mei_mesma_mistura": round(100 * float((w * p0[m]).sum()), 1),
+                       "dif_pp": round(100 * float((w * (p1[m] - p0[m])).sum()), 1),
+                       "ic95_inf_pp": round(float(inf), 1), "ic95_sup_pp": round(float(sup), 1)})
+    res = pd.DataFrame(linhas)
+    # Cochran-Mantel-Haenszel com correção de continuidade, 1 grau de liberdade
+    a, c = est["sob_mei"].to_numpy(), est["sob_nao_mei"].to_numpy()
+    b, d, n = n1 - a, n0 - c, n1 + n0
+    esperado = n1 * (a + c) / n
+    var = n1 * n0 * (a + c) * (b + d) / (n ** 2 * (n - 1))
+    cmh = (abs((a - esperado).sum()) - 0.5) ** 2 / var.sum()
+    razao_chances = (a * d / n).sum() / (b * c / n).sum()
+    res["cmh"] = [round(float(cmh), 1)] + [None] * (len(res) - 1)
+    res["valor_p_cmh"] = [math.erfc(math.sqrt(cmh / 2))] + [None] * (len(res) - 1)
+    res["razao_chances_mh"] = [round(float(razao_chances), 2)] + [None] * (len(res) - 1)
+    res.to_csv(RESULTADOS / "11_mei_ajustado.csv", index=False, encoding="utf-8")
+    # cobertura: quantas matrizes abertas no período entraram em algum estrato comparável
+    tot = pd.read_sql_query(
+        "SELECT mei, COUNT(*) AS n FROM estab WHERE situacao <> 1 AND matriz_filial = 1 "
+        "AND ano_abertura BETWEEN :sob_ini AND :sob_fim GROUP BY mei", con,
+        params={"sob_ini": SOB_INI, "sob_fim": SOB_FIM}).set_index("mei")["n"]
+    g = res.iloc[0]
+    coortes = res.iloc[1:]
+    return {
+        # a diferença em módulo, para o texto ("X pontos a menos")
+        "aj_gap": abs(float(g["dif_pp"])), "aj_gap_inf": abs(float(g["ic95_sup_pp"])),
+        "aj_gap_sup": abs(float(g["ic95_inf_pp"])), "mei_gap": abs(float(n_bruto["mei_dif_pp"])),
+        "aj_dif_pp": float(g["dif_pp"]), "aj_ic_inf": float(g["ic95_inf_pp"]), "aj_ic_sup": float(g["ic95_sup_pp"]),
+        "aj_pct_mei": float(g["pct_mei"]), "aj_pct_nao_mei": float(g["pct_nao_mei_mesma_mistura"]),
+        "aj_estratos": int(g["estratos"]), "aj_n_mei": int(g["n_mei"]), "aj_n_nao_mei": int(g["n_nao_mei"]),
+        "aj_cobertura_mei": round(100 * g["n_mei"] / tot.loc[1], 1),
+        "aj_cobertura_nao_mei": round(100 * g["n_nao_mei"] / tot.loc[0], 1),
+        "aj_cmh": float(g["cmh"]), "aj_p_menor_0001": bool(g["valor_p_cmh"] < 0.001),
+        "aj_razao_chances": float(g["razao_chances_mh"]),
+        "aj_repeticoes": REPETICOES,
+        "aj_menor_coorte": coortes.loc[coortes["dif_pp"].idxmax(), "coorte"],
+        "aj_menor_dif": float(coortes["dif_pp"].max()),
+        "aj_maior_coorte": coortes.loc[coortes["dif_pp"].idxmin(), "coorte"],
+        "aj_maior_dif": float(coortes["dif_pp"].min()),
+    }
 
 
 # ---------------------------------------------------------------- números
@@ -363,6 +462,12 @@ def escrever_conclusoes(n):
         f"tinham baixa 3 anos depois. Por setor, vai de {br(n['sob3_secao_min'])}% ({n['sob3_secao_min_nome']}) a "
         f"{br(n['sob3_secao_max'])}% ({n['sob3_secao_max_nome']}). MEI: {br(n['mei_sob3'])}%, contra "
         f"{br(n['nao_mei_sob3'])}% de quem nunca foi MEI.",
+        f"Comparação justa: entre matrizes abertas no mesmo ano e na mesma atividade, o MEI teve "
+        f"{br(n['aj_gap'])} pontos a menos de sobrevivência de 3 anos ({br(n['aj_pct_mei'])}% contra "
+        f"{br(n['aj_pct_nao_mei'])}%), com intervalo de 95% de {br(n['aj_gap_inf'])} a {br(n['aj_gap_sup'])} pontos "
+        f"({inteiro(n['aj_repeticoes'])} repetições de bootstrap). Sem o ajuste, a diferença era de "
+        f"{br(n['mei_gap'])} pontos. Por ano de abertura, vai de {br(abs(n['aj_menor_dif']))} pontos "
+        f"({n['aj_menor_coorte']}) a {br(abs(n['aj_maior_dif']))} ({n['aj_maior_coorte']}).",
     ]
     texto = "\n".join(f"{i}. {t}" for i, t in enumerate(itens, 1))
     (RESULTADOS / "conclusoes.md").write_text("# Conclusões\n\n" + texto + "\n", encoding="utf-8")
@@ -376,6 +481,37 @@ def escrever_conclusoes(n):
 
 
 # ---------------------------------------------------------------- painel
+def menos(v):
+    """-13.6 -> '−13,6' (sinal de menos tipográfico)."""
+    return ("−" if v < 0 else "") + br(abs(v))
+
+
+def floresta():
+    """Linhas do gráfico de intervalos da folha 1, em HTML puro (funciona sem JavaScript)."""
+    bruto = pd.read_csv(RESULTADOS / "10_teste_mei.csv").iloc[0]
+    aj = pd.read_csv(RESULTADOS / "11_mei_ajustado.csv", dtype={"coorte": str})
+    linhas = [("bruto", "Sem ajuste", f"todos os abertos de {SOB_INI} a {SOB_FIM}",
+               bruto["diferenca_pp"], bruto["ic95_inf_pp"], bruto["ic95_sup_pp"])]
+    for r in aj.itertuples():
+        if r.coorte == "Todas":
+            linhas.append(("principal", "Ajustado", "mesmo ano e mesma atividade",
+                           r.dif_pp, r.ic95_inf_pp, r.ic95_sup_pp))
+        else:
+            linhas.append(("coorte", f"Abertos em {r.coorte}", f"{inteiro(r.n_mei)} MEI e {inteiro(r.n_nao_mei)} não MEI",
+                           r.dif_pp, r.ic95_inf_pp, r.ic95_sup_pp))
+    lo = 5 * math.floor(min(l[4] for l in linhas) / 5)
+    pos = lambda v: round(100 * (v - lo) / -lo, 2)
+    html = "".join(
+        f'<li class="{c}"><span class="f-rot"><b>{t}</b>{sub}</span>'
+        f'<span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:{pos(i)}%;width:{round(pos(u) - pos(i), 2)}%"></i>'
+        f'<i class="f-ponto" style="left:{pos(d)}%"></i></span>'
+        f'<span class="f-val">{menos(d)} <span class="so-leitor">pontos, intervalo de 95% de </span>'
+        f'({menos(i)} a {menos(u)})</span></li>'
+        for c, t, sub, d, i, u in linhas)
+    eixo = "".join(f'<li style="left:{pos(v)}%">{menos(v) if v else "0"}</li>' for v in range(lo, 1, 5))
+    return html, eixo
+
+
 def gerar_painel(r, n, etl):
     da = r["03_divisao_ano"]
     divs = (da[["divisao", "divisao_nome", "secao"]].drop_duplicates("divisao")
@@ -404,6 +540,7 @@ def gerar_painel(r, n, etl):
         f'<tr><td>{e.arquivo}</td><td class="num">{br(e.zip_mb)}</td><td class="num">{inteiro(e.linhas_lidas)}</td>'
         f'<td class="num">{inteiro(e.linhas_campinas)}</td><td class="num">{inteiro(e.segundos_total)}</td></tr>'
         for e in etl.itertuples())
+    valores["floresta_html"], valores["floresta_eixo"] = floresta()
     valores["dados_json"] = json.dumps(dados, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     modelo = Template((PASTA / "painel_modelo.html").read_text(encoding="utf-8"))
     (PASTA / "painel.html").write_text(modelo.substitute(valores), encoding="utf-8")
@@ -430,6 +567,9 @@ def main():
         con, params={"sob_ini": SOB_INI, "sob_fim": SOB_FIM})
     n["sob3_de_oficio_max_por_coorte"] = int(ofi["de_oficio_3_anos"].max())
     n["sob3_de_oficio_total"] = int(ofi["de_oficio_3_anos"].sum())
+    n.update(comparacao_justa(r["09_mei_estratos"], con, n))
+    grafico_mei_ajustado()
+    n["n_consultas"] = len(r)
     (RESULTADOS / "numeros.json").write_text(json.dumps(n, ensure_ascii=False, indent=2), encoding="utf-8")
     for linha in escrever_conclusoes(n):
         print("-", linha)

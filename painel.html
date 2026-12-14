@@ -5,29 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Empresas abertas e fechadas em Campinas | Luan Carvalho</title>
 <meta name="description" content="Aberturas e baixas de estabelecimentos em Campinas por atividade, de 2010 a 2025, a partir dos dados abertos do CNPJ da Receita Federal: saldo, ranking e sobrevivência.">
-<meta name="theme-color" content="#ECEEE9">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<meta name="theme-color" content="#F6F1E7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23F6F1E7'/%3E%3Crect x='7' y='5' width='7' height='11' fill='%230B6E4F'/%3E%3Crect x='18' y='16' width='7' height='11' fill='%23B5482A'/%3E%3Crect x='4' y='15.5' width='24' height='1.5' fill='%2314231C'/%3E%3C/svg%3E">
 <style>
-/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
-   cobalto para ação e marca-texto amarelo só no dado que importa.
-   Detalhe próprio deste painel: o livro de entradas e baixas (aberturas sobem, baixas descem). */
+/* Identidade deste painel: livro de registro de cartório. Papel creme, tinta verde-escura,
+   verde para o que abre, terracota para o que fecha, títulos em serifa e números em fonte
+   monoespaçada, como num livro-razão. Só fontes do sistema: nada é baixado de fora. */
 :root {
-  --papel: #ECEEE9;
-  --papel-2: #E1E5DE;
-  --folha: #F7F8F5;
-  --tinta: #18202D;
-  --grafite: #475163;
-  --linha: rgba(24, 32, 45, 0.16);
-  --linha-forte: rgba(24, 32, 45, 0.32);
-  --cobalto: #2B45D8;
-  --cobalto-escuro: #1F34AE;
-  --marca-texto: #F2C230;
-  --abaixo: #7D8696;
+  --papel: #F6F1E7;
+  --papel-2: #EDE5D6;
+  --folha: #FFFDF8;
+  --tinta: #14231C;
+  --grafite: #4E5A52;
+  --linha: rgba(20, 35, 28, 0.15);
+  --linha-forte: rgba(20, 35, 28, 0.34);
+  --abre: #0B6E4F;
+  --abre-escuro: #08533B;
+  --fecha: #B5482A;
+  --destaque: #14231C;
+  --grifo: #F2D7C6;
 
-  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fonte: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --serifa: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
   --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   --pequeno: 0.875rem;
   --mini: 0.8125rem;
@@ -38,7 +38,7 @@
   --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
   --largura: 78rem;
   --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
-  --raio: 6px;
+  --raio: 2px;
 
   --saida: cubic-bezier(0.16, 1, 0.3, 1);
   --rapido: 180ms;
@@ -51,12 +51,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 /* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
-td.num { font-variant-numeric: tabular-nums; }
-::selection { background: var(--marca-texto); color: var(--tinta); }
-a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
-h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+td.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+::selection { background: var(--grifo); color: var(--tinta); }
+a { color: var(--abre); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--abre-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--abre); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.1; font-family: var(--serifa); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
 .pular:focus { top: 1rem; color: var(--papel); }
@@ -69,14 +69,14 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
   padding: 0.4rem var(--margem);
   background: color-mix(in srgb, var(--papel) 86%, transparent);
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--linha);
+  border-bottom: 3px double var(--linha-forte);
 }
 .marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
 .marca:hover { color: var(--tinta); }
 .marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
 .cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
 .cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
-.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.cabecalho nav a:hover { color: var(--abre); text-decoration: underline; }
 .nav-secao { display: none; }
 @media (min-width: 52rem) { .nav-secao { display: list-item; } }
 @media (max-width: 24rem) { .marca small { display: none; } }
@@ -85,11 +85,9 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 
 /* Topo */
 .topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
-.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
-.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.topo h1 { font-size: var(--display); letter-spacing: -0.02em; line-height: 1.02; max-width: 19ch; margin-bottom: 1.5rem; }
 .grifo {
-  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  background: linear-gradient(transparent 55%, var(--grifo) 55%, var(--grifo) 95%, transparent 95%);
   padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
@@ -97,13 +95,13 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
 .indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
 .ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
-.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor { font-family: var(--mono); font-size: var(--numero); font-weight: 600; letter-spacing: -0.05em; line-height: 1; }
 .ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
 .ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
 
 /* Seções: pergunta e resposta à esquerda, a prova à direita */
-.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
-.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao { display: grid; gap: 1.25rem 2.5rem; margin-top: var(--espaco-secao); padding-top: 1.5rem; border-top: 3px double var(--linha-forte); }
+.secao-cabeca .num { display: block; font-family: var(--mono); font-size: var(--mini); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fecha); margin-bottom: 0.6rem; }
 .secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
 .resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
 .secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
@@ -130,7 +128,7 @@ p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
 .chip:active { transform: scale(0.97); }
 .chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
 .opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
-.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--abre); margin: 0; }
 .campo { display: grid; gap: 0.35rem; min-width: 0; }
 .campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
 select, input[type="search"] {
@@ -154,11 +152,11 @@ button.barra { cursor: pointer; }
 .barra.ativa .barra-nome { font-weight: 700; }
 .barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
 .barra-trilho { position: relative; height: 0.85rem; }
-.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
-.barra-cheia.abaixo { background: var(--abaixo); }
-.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--abre); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--fecha); }
+.barra-cheia.marcada { background: var(--destaque); }
 .barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
-.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+.barra-valor { font-family: var(--mono); font-size: var(--mini); font-weight: 600; text-align: right; white-space: nowrap; }
 @media (min-width: 40rem) {
   .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
   .barras.largas .barra-nome { grid-column: auto; text-align: right; }
@@ -172,7 +170,7 @@ button.barra { cursor: pointer; }
 .dica {
   position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
   padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
-  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(20, 35, 28, 0.22);
   opacity: 0; transition: opacity 120ms;
 }
 .dica.visivel { opacity: 1; }
@@ -192,13 +190,13 @@ tbody tr:hover { background: var(--papel); }
 td.nome { min-width: 9rem; }
 td.mini-barra { min-width: 6.5rem; font-weight: 650; }
 .trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
-.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
-.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--abre); }
+.trilho > span.abaixo { background: var(--fecha); }
 .trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
 .vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
 .nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
 details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
-details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--abre); cursor: pointer; }
 details.ver-tabela summary:hover { text-decoration: underline; }
 
 /* Imagens de reserva: aparecem só sem JavaScript */
@@ -221,8 +219,8 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 }
 .botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
 .botao:active { transform: scale(0.97); }
-.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
-.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+.botao-principal { background: var(--abre); border-color: var(--abre); color: #fff; }
+.botao-principal:hover { background: var(--abre-escuro); border-color: var(--abre-escuro); color: #fff; }
 
 .rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
 .rodape p { margin: 0; max-width: 70ch; }
@@ -235,7 +233,7 @@ details.ver-tabela summary:hover { text-decoration: underline; }
   .tabela-rolagem { max-height: none; overflow: visible; }
 }
 /* ---------- próprio deste painel: o livro de entradas e baixas ---------- */
-.filtros { position: sticky; top: 3.3rem; z-index: 15; display: grid; gap: 0.6rem 1rem; margin: 2.25rem 0 0; padding: 0.85rem 1rem; background: color-mix(in srgb, var(--folha) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 1px 2px rgba(24, 32, 45, 0.05), 0 6px 18px -10px rgba(24, 32, 45, 0.25); }
+.filtros { position: sticky; top: 3.3rem; z-index: 15; display: grid; gap: 0.6rem 1rem; margin: var(--espaco-secao) 0 0; padding: 0.85rem 1rem; background: color-mix(in srgb, var(--folha) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 1px 2px rgba(20, 35, 28, 0.05), 0 6px 18px -10px rgba(20, 35, 28, 0.25); }
 .filtros-titulo { margin: 0; font-size: var(--mini); font-weight: 700; color: var(--grafite); }
 .filtros-resumo { margin: 0; font-size: var(--mini); color: var(--grafite); max-width: none; }
 .filtros-resumo strong { color: var(--tinta); }
@@ -254,22 +252,22 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .meia.cima { align-items: flex-end; }
 .meia.baixo { align-items: flex-start; }
 .meia span { display: block; width: 100%; height: 100%; transition: transform 520ms var(--saida); }
-.meia.cima span { background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; }
-.meia.baixo span { background: repeating-linear-gradient(135deg, var(--abaixo) 0 5px, #6C7586 5px 7px); border-radius: 0 0 3px 3px; transform-origin: top; }
+.meia.cima span { background: var(--abre); border-radius: 3px 3px 0 0; transform-origin: bottom; }
+.meia.baixo span { background: repeating-linear-gradient(135deg, var(--fecha) 0 5px, #93391F 5px 7px); border-radius: 0 0 3px 3px; transform-origin: top; }
 .ano-col.fora .meia span { opacity: 0.28; }
 .eixo-zero { background: var(--tinta); }
-.saldo-marca { position: absolute; left: 50%; width: 0.55rem; height: 0.55rem; margin-left: -0.275rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); z-index: 2; transition: top 520ms var(--saida); }
+.saldo-marca { position: absolute; left: 50%; width: 0.55rem; height: 0.55rem; margin-left: -0.275rem; border-radius: 50%; background: var(--folha); box-shadow: 0 0 0 2px var(--tinta); z-index: 2; transition: top 520ms var(--saida); }
 .livro-eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; }
 .livro-rotulo { position: absolute; left: 0; font-size: var(--mini); font-weight: 650; color: var(--grafite); pointer-events: none; }
 .livro-rotulo.r-cima { top: 0; }
 .livro-rotulo.r-baixo { bottom: 1.6rem; }
-.saldo-legenda i { width: 0.7rem !important; height: 0.7rem !important; border-radius: 50% !important; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
+.saldo-legenda i { width: 0.7rem !important; height: 0.7rem !important; border-radius: 50% !important; background: var(--folha); box-shadow: 0 0 0 2px var(--tinta); }
 .motivos-pilha { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; gap: 1px; }
 .motivos-pilha b { display: block; width: 100%; }
 
 /* Barras de saldo centradas no zero */
 .barra-trilho.zero { background: linear-gradient(var(--linha-forte), var(--linha-forte)) no-repeat 50% 0 / 1px 100%; }
-.barra-cheia.neg { background: var(--abaixo); }
+.barra-cheia.neg { background: var(--fecha); }
 
 /* Linha de sobrevivência (SVG próprio) */
 .linha-svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -281,23 +279,21 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 .linha-svg .alvo:focus-visible { outline: none; }
 .linha-svg .alvo:focus-visible + circle, .linha-svg .alvo:hover + circle { r: 6; }
 
-.duas { display: grid; gap: 1.25rem; }
-@media (min-width: 62rem) { .duas { grid-template-columns: 1fr 1fr; } }
 .mei-comp { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .mei-comp li { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 0.75rem; align-items: center; font-size: var(--mini); }
 .mei-comp .trilho { height: 0.85rem; margin: 0; }
+.mei-comp .trilho > span { background: var(--grafite); }
+.mei-comp .trilho > span.abaixo { background: var(--fecha); }
 .mei-comp b { text-align: right; font-size: var(--pequeno); }
-.teste { margin: 0.9rem 0 0; padding: 0.75rem 0.9rem; background: var(--papel); border-radius: 4px; font-size: var(--mini); color: var(--grafite); max-width: none; }
-.teste strong { color: var(--tinta); }
 
 /* Pipeline */
 .pipeline { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: etapa; }
 .pipeline li { position: relative; display: grid; gap: 0.15rem; padding: 1rem 1.1rem; background: var(--papel); }
 .pipeline li:first-child { border-radius: 4px 4px 0 0; }
 .pipeline li:last-child { border-radius: 0 0 4px 4px; background: var(--tinta); color: var(--papel); }
-.pipeline li:last-child .p-rot { color: #C5CBC0; }
+.pipeline li:last-child .p-rot { color: #CFC7B6; }
 .p-rot { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
-.p-val { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+.p-val { font-family: var(--mono); font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 600; letter-spacing: -0.05em; line-height: 1.1; }
 .p-det { font-size: 0.75rem; color: inherit; opacity: 0.8; }
 @media (min-width: 52rem) {
   .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -307,8 +303,40 @@ details.ver-tabela summary:hover { text-decoration: underline; }
 }
 .metricas-etl { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--pequeno); color: var(--grafite); }
 .metricas-etl strong { color: var(--tinta); }
-pre.codigo { margin: 1rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E1E5DE; border-radius: 4px; font-size: 0.78rem; line-height: 1.55; }
-pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+pre.codigo { margin: 1rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #EDE5D6; border-radius: 2px; font-size: 0.78rem; line-height: 1.55; }
+pre.codigo code { font-family: var(--mono); }
+
+/* Veredito do topo: a resposta da pergunta principal, com o intervalo desenhado */
+.veredito { display: grid; gap: 1rem 2.5rem; align-items: end; padding: 1.5rem 0; border-top: 1px solid var(--linha-forte); border-bottom: 1px solid var(--linha-forte); }
+@media (min-width: 52rem) { .veredito { grid-template-columns: auto minmax(0, 1fr); } }
+.veredito-num { margin: 0; font-family: var(--mono); font-size: clamp(3rem, 2rem + 5vw, 5.5rem); font-weight: 600; letter-spacing: -0.06em; line-height: 0.9; color: var(--fecha); white-space: nowrap; }
+.veredito-num small { display: block; margin-top: 1.1rem; line-height: 1.3; font-family: var(--fonte); font-size: var(--pequeno); font-weight: 600; letter-spacing: 0; color: var(--grafite); }
+.veredito-txt { margin: 0; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem); line-height: 1.5; max-width: 50ch; }
+.veredito-ic { display: block; margin-top: 0.6rem; font-size: var(--pequeno); color: var(--grafite); }
+.ficha { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 0.75rem; color: var(--grafite); }
+
+/* Gráfico de intervalos (gerado no Python, funciona sem JavaScript) */
+.floresta { margin: 0; padding: 0; list-style: none; }
+.floresta li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem 1rem; align-items: center; padding: 0.55rem 0; border-bottom: 1px solid var(--linha); }
+@media (min-width: 40rem) { .floresta li { grid-template-columns: 12rem minmax(0, 1fr) 9.5rem; } }
+.floresta .f-rot { font-size: var(--mini); line-height: 1.3; }
+.floresta .f-rot b { display: block; font-size: var(--pequeno); }
+.floresta li.principal { background: var(--papel); }
+.floresta .f-trilho { position: relative; height: 1.4rem; background: linear-gradient(var(--linha-forte), var(--linha-forte)) no-repeat right 0 top 0 / 1px 100%; }
+.floresta .f-ic { position: absolute; top: 50%; height: 3px; margin-top: -1.5px; background: var(--fecha); border-radius: 2px; }
+.floresta .f-ponto { position: absolute; top: 50%; width: 0.8rem; height: 0.8rem; margin: -0.4rem 0 0 -0.4rem; border-radius: 50%; background: var(--fecha); box-shadow: 0 0 0 2px var(--folha); }
+.floresta li.bruto .f-ic, .floresta li.bruto .f-ponto { background: var(--grafite); }
+.floresta .f-val { font-family: var(--mono); font-size: var(--mini); text-align: right; white-space: nowrap; }
+.floresta-eixo { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 0.35rem; font-family: var(--mono); font-size: 0.6875rem; color: var(--grafite); }
+.floresta-eixo > span { display: none; }
+.floresta-eixo ol { position: relative; height: 1rem; margin: 0; padding: 0; list-style: none; }
+.floresta-eixo li { position: absolute; transform: translateX(-50%); }
+.floresta-eixo li:first-child { transform: none; }
+.floresta-eixo li:last-child { transform: translateX(-100%); }
+@media (min-width: 40rem) {
+  .floresta-eixo { grid-template-columns: 12rem minmax(0, 1fr) 9.5rem; gap: 1rem; }
+  .floresta-eixo > span { display: block; }
+}
 </style>
 <noscript><style>.so-com-js { display: none !important; }</style></noscript>
 </head>
@@ -317,11 +345,12 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
 <header class="cabecalho">
   <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
-    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="5" width="7" height="11" fill="#0B6E4F"/><rect x="18" y="16" width="7" height="11" fill="#B5482A"/><rect x="4" y="15.5" width="24" height="1.5" fill="currentColor"/></svg>
     <span>Luan Carvalho <small>· portfólio</small></span>
   </a>
   <nav aria-label="Seções do painel">
     <ul>
+      <li class="nav-secao"><a href="#mei">MEI</a></li>
       <li class="nav-secao"><a href="#ano-a-ano">Ano a ano</a></li>
       <li class="nav-secao"><a href="#atividades">Atividades</a></li>
       <li class="nav-secao"><a href="#sobrevivencia">Sobrevivência</a></li>
@@ -333,9 +362,17 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
 <main id="conteudo" class="miolo">
   <section class="topo" aria-labelledby="titulo">
-    <p class="sobrelinha">Engenharia e análise de dados · CNPJ da Receita Federal · Campinas, 2010 a 2025</p>
-    <h1 id="titulo">Quais atividades mais abrem e mais fecham empresas em Campinas</h1>
-    <p class="lide">Li 19,2 GB de arquivos da Receita, um zip de cada vez, e fiquei com os 584.997 estabelecimentos da cidade. De 2021 a 2025, <span class="grifo">Serviços de escritório, de apoio administrativo e outros serviços prestados principalmente às empresas teve o melhor saldo: 8.864 a mais</span> entre aberturas e baixas.</p>
+    <h1 id="titulo">Quem abre como MEI em Campinas chega menos aos 3 anos de vida?</h1>
+    <div class="veredito">
+      <p class="veredito-num">−13,6<small>pontos de sobrevivência de 3 anos</small></p>
+      <p class="veredito-txt">Comparei cada MEI só com matrizes abertas no mesmo ano e na mesma atividade. Dos abertos de 2018 a 2022, <span class="grifo">68,6% dos MEI chegaram aos 3 anos sem baixa, contra 82,1% dos demais</span>.<span class="veredito-ic">Intervalo de 95%: de 12,6 a 14,5 pontos a menos. Sem esse ajuste, a distância seria de 12,1 pontos.</span></p>
+    </div>
+    <ul class="ficha" aria-label="Sobre os dados">
+      <li>fonte: CNPJ, Receita Federal</li>
+      <li>arquivos de 14/11/2026</li>
+      <li>584.997 estabelecimentos de Campinas</li>
+      <li>aberturas e baixas de 2010 a 2025</li>
+    </ul>
 
     <ul class="indicadores" aria-label="Indicadores de 2021 a 2025">
       <li><span class="ind-rotulo">Aberturas, 2021 a 2025</span><span class="ind-valor">179.604</span><span class="ind-contexto">41.575 só em 2025. 74,2% são ou já foram MEI.</span></li>
@@ -343,6 +380,24 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
       <li><span class="ind-rotulo">Saldo, 2021 a 2025</span><span class="ind-valor">85.981</span><span class="ind-contexto">Aberturas menos baixas. 41,0% dele vem de só 5 atividades.</span></li>
       <li><span class="ind-rotulo">Sem baixa após 3 anos</span><span class="ind-valor">71,9<small>%</small></span><span class="ind-contexto">Média dos abertos de 2018 a 2022. MEI: 68,7%; quem nunca foi MEI: 80,7%.</span></li>
     </ul>
+
+  </section>
+
+  <section class="secao" id="mei" aria-labelledby="s0">
+    <div class="secao-cabeca">
+      <span class="num">Folha 1 · a pergunta principal</span>
+      <h2 id="s0">MEI contra o vizinho da mesma atividade</h2>
+      <p class="resposta">Na conta bruta, o MEI fica 12,1 pontos atrás. Só que MEI e não MEI abrem em atividades diferentes. Comparando dentro do mesmo ano de abertura e da mesma atividade, a distância fica em <strong>13,6 pontos</strong>, e aumenta nas aberturas mais recentes.</p>
+      <p class="apoio">276 combinações de ano e atividade, com 110.099 MEI (98,2% das matrizes MEI abertas no período) e 28.354 matrizes não MEI (92,6%). Intervalo por bootstrap com 10.000 repetições; no teste de Cochran-Mantel-Haenszel, p &lt; 0,001. Os dados mostram a distância, não o motivo dela.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo">Sobrevivência de 3 anos do MEI menos a dos demais, em pontos<span>Ponto: estimativa. Traço: intervalo de 95%. Quanto mais à esquerda, maior a desvantagem do MEI.</span></p>
+      <ul class="floresta" aria-label="Diferença de sobrevivência de 3 anos com intervalo de 95%"><li class="bruto"><span class="f-rot"><b>Sem ajuste</b>todos os abertos de 2018 a 2022</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:50.0%;width:3.6%"></i><i class="f-ponto" style="left:51.6%"></i></span><span class="f-val">−12,1 <span class="so-leitor">pontos, intervalo de 95% de </span>(−12,5 a −11,6)</span></li><li class="principal"><span class="f-rot"><b>Ajustado</b>mesmo ano e mesma atividade</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:42.0%;width:7.6%"></i><i class="f-ponto" style="left:45.6%"></i></span><span class="f-val">−13,6 <span class="so-leitor">pontos, intervalo de 95% de </span>(−14,5 a −12,6)</span></li><li class="coorte"><span class="f-rot"><b>Abertos em 2018</b>17.264 MEI e 4.488 não MEI</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:48.0%;width:17.6%"></i><i class="f-ponto" style="left:56.4%"></i></span><span class="f-val">−10,9 <span class="so-leitor">pontos, intervalo de 95% de </span>(−13,0 a −8,6)</span></li><li class="coorte"><span class="f-rot"><b>Abertos em 2019</b>21.296 MEI e 5.003 não MEI</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:56.4%;width:18.8%"></i><i class="f-ponto" style="left:65.6%"></i></span><span class="f-val">−8,6 <span class="so-leitor">pontos, intervalo de 95% de </span>(−10,9 a −6,2)</span></li><li class="coorte"><span class="f-rot"><b>Abertos em 2020</b>21.768 MEI e 5.033 não MEI</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:48.8%;width:16.8%"></i><i class="f-ponto" style="left:57.2%"></i></span><span class="f-val">−10,7 <span class="so-leitor">pontos, intervalo de 95% de </span>(−12,8 a −8,6)</span></li><li class="coorte"><span class="f-rot"><b>Abertos em 2021</b>25.474 MEI e 7.053 não MEI</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:26.8%;width:14.0%"></i><i class="f-ponto" style="left:33.6%"></i></span><span class="f-val">−16,6 <span class="so-leitor">pontos, intervalo de 95% de </span>(−18,3 a −14,8)</span></li><li class="coorte"><span class="f-rot"><b>Abertos em 2022</b>24.297 MEI e 6.777 não MEI</span><span class="f-trilho" aria-hidden="true"><i class="f-ic" style="left:15.6%;width:15.6%"></i><i class="f-ponto" style="left:23.2%"></i></span><span class="f-val">−19,2 <span class="so-leitor">pontos, intervalo de 95% de </span>(−21,1 a −17,2)</span></li></ul>
+      <div class="floresta-eixo" aria-hidden="true"><span></span><ol><li style="left:0.0%">−25,0</li><li style="left:20.0%">−20,0</li><li style="left:40.0%">−15,0</li><li style="left:60.0%">−10,0</li><li style="left:80.0%">−5,0</li><li style="left:100.0%">0</li></ol><span></span></div>
+      <p class="painel-titulo" style="margin-top: 1.75rem">Sem ajuste: todos os estabelecimentos abertos de 2018 a 2022<span>Inclui filiais e atividades em que só um dos grupos existe.</span></p>
+      <ul class="mei-comp so-com-js" id="graf-mei"></ul>
+    </div>
+  </section>
 
     <form class="filtros so-com-js" id="filtros" aria-labelledby="filtros-titulo" onsubmit="return false">
       <p class="filtros-titulo so-leitor" id="filtros-titulo">Filtros do painel</p>
@@ -357,11 +412,10 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
       <button type="button" class="limpar" id="f-limpar" hidden>Limpar filtros</button>
       <p class="filtros-resumo" id="f-resumo" aria-live="polite"></p>
     </form>
-  </section>
 
   <section class="secao" id="ano-a-ano" aria-labelledby="s1">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 1</span>
+      <span class="num">Folha 2</span>
       <h2 id="s1">A cidade abre mais do que fecha?</h2>
       <p class="resposta">Sim, em todos os anos. De 2010 a 2025 foram <strong>382.532 aberturas</strong> e 178.300 baixas. Em 2025, 41.575 aberturas contra 23.647 baixas.</p>
       <p class="apoio">O pico de baixas foi em 2.025 (23.647). Os saltos de 2015 e 2018 vieram de baixas em lote feitas pela própria Receita (6.964 e 10.361), limpando o cadastro: troque a visão para ver quem pediu cada baixa.</p>
@@ -401,7 +455,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
   <section class="secao" id="atividades" aria-labelledby="s2">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 2</span>
+      <span class="num">Folha 3</span>
       <h2 id="s2">Quem mais abre, quem mais fecha e onde o saldo é melhor?</h2>
       <p class="resposta">De 2021 a 2025, <strong>Comércio varejista</strong> é a atividade que mais abre (25.280) e a que mais fecha (16.924 baixas). O melhor saldo é de <strong>Serviços de escritório, de apoio administrativo e outros serviços prestados principalmente às empresas</strong> (8.864).</p>
       <p class="apoio">Entre as atividades com 1.000 aberturas ou mais, Atividades de atenção à saúde humana tem só 19,1 baixas por 100 aberturas; Atividades de organizações associativas tem 125,5. Use os filtros acima para escolher setor e ano.</p>
@@ -446,7 +500,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
   <section class="secao" id="sobrevivencia" aria-labelledby="s3">
     <div class="secao-cabeca">
-      <span class="num">Pergunta 3</span>
+      <span class="num">Folha 4</span>
       <h2 id="s3">Quantas continuam abertas depois de alguns anos?</h2>
       <p class="resposta">Dos abertos de 2018 a 2022, <strong>71,9%</strong> não tinham baixa 3 anos depois. Por setor, vai de 64,1% (Educação) a 90,5% (Atividades imobiliárias).</p>
       <p class="apoio">Sobrevivência simples: conta quem não tem baixa registrada. Empresa inapta ou parada sem baixa conta como sobrevivente, então o número real tende a ser menor.</p>
@@ -456,23 +510,16 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
       <div class="so-com-js" id="graf-coorte"></div>
       <div class="legenda-media so-com-js" id="coorte-legenda"></div>
       <img class="reserva-img" src="graficos/sobrevivencia_coorte.png" alt="Sobrevivência por ano de abertura" loading="lazy" width="1350" height="630">
-      <div class="duas so-com-js" style="margin-top: 1.75rem">
-        <div>
-          <p class="painel-titulo">Sem baixa após 3 anos, por setor<span>Abertos de 2018 a 2022; setores com 500 aberturas ou mais.</span></p>
-          <ul class="barras" id="graf-secao" aria-label="Sobrevivência de 3 anos por setor"></ul>
-        </div>
-        <div>
-          <p class="painel-titulo">MEI e quem nunca foi MEI<span>Mesmo recorte: abertos de 2018 a 2022.</span></p>
-          <ul class="mei-comp" id="graf-mei"></ul>
-          <p class="teste">Diferença de <strong>-12,1 pontos</strong> (intervalo de 95%: -12,5 a -11,6). Num teste de duas proporções, z = -43,4: diferença estatisticamente clara. O teste não diz por que ela existe: podem pesar o tipo de negócio, o porte e a facilidade de fechar um MEI, que não foram medidos aqui.</p>
-        </div>
+      <div class="so-com-js" style="margin-top: 1.75rem">
+        <p class="painel-titulo">Sem baixa após 3 anos, por setor<span>Abertos de 2018 a 2022; setores com 500 aberturas ou mais.</span></p>
+        <ul class="barras largas" id="graf-secao" aria-label="Sobrevivência de 3 anos por setor"></ul>
       </div>
     </div>
   </section>
 
   <section class="secao" id="pipeline" aria-labelledby="s4">
     <div class="secao-cabeca">
-      <span class="num">Engenharia de dados</span>
+      <span class="num">Folha 5 · engenharia de dados</span>
       <h2 id="s4">Como 19,2 GB viraram 12,3 MB</h2>
       <p class="resposta">O arquivo inteiro do CNPJ não cabe na memória de um notebook comum. O ETL baixa um zip por vez, lê o CSV em pedaços de 500 mil linhas direto de dentro do zip e guarda só Campinas.</p>
       <p class="apoio">Pico de memória medido no processo: 301 MB. Cada zip é apagado depois de processado, então o disco nunca guarda mais de um arquivo grande.</p>
@@ -508,9 +555,9 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
   <section class="secao" id="como-foi-feito" aria-labelledby="s5">
     <div class="secao-cabeca">
-      <span class="num">Método</span>
+      <span class="num">Notas de método</span>
       <h2 id="s5">Como foi feito</h2>
-      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por 9 consultas SQL e um teste estatístico que o analise.py roda. Nenhum CNPJ, nome ou sócio aparece aqui: só contagens.</p>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por 10 consultas SQL, um teste de duas proporções e a comparação por estratos que o analise.py roda. Nenhum CNPJ, nome ou sócio aparece aqui: só contagens.</p>
     </div>
     <div>
       <dl class="feito">
@@ -520,6 +567,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
         <div><dt>Abertura</dt><dd>Ano da data de início da atividade. Cadastros anulados ficam fora.</dd></div>
         <div><dt>Baixa</dt><dd>Situação cadastral baixada, no ano da data da situação. Essa é a data em que a baixa foi registrada: pode vir anos depois do fechamento real, sobretudo nas baixas de ofício, feitas pela Receita em lote.</dd></div>
         <div><dt>MEI</dt><dd>CNPJ com data de opção pelo MEI na tabela do Simples (é ou já foi MEI).</dd></div>
+        <div><dt>Comparação justa</dt><dd>Só matrizes (o MEI não tem filial). Cada combinação de ano de abertura e divisão da CNAE é um estrato; a diferença de cada estrato pesa pelo número de MEI nele. O intervalo vem de 10.000 sorteios de bootstrap dentro dos estratos, com semente fixa.</dd></div>
         <div><dt>Cuidados</dt><dd>A base é uma foto de hoje: mostra a situação atual de cada estabelecimento, não o histórico. Inaptas e suspensas não entram como baixa. Mudança de endereço para fora de Campinas some da conta da cidade.</dd></div>
       </dl>
       <div class="acoes">
@@ -531,7 +579,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
   <footer class="rodape">
     <p>Fonte: Receita Federal, dados abertos do CNPJ (licença Creative Commons Atribuição) e IBGE (CNAE). Só números agregados; análise de dados históricos.</p>
-    <p>Luan Carvalho · Python (pandas, pyarrow) · SQL (SQLite) · Parquet</p>
+    <p>Luan Carvalho · Python (pandas, NumPy, pyarrow) · SQL (SQLite) · Parquet · código sob licença MIT</p>
   </footer>
 </main>
 
@@ -643,7 +691,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
 
   // ---------- 1. livro de entradas e baixas ----------
   var visaoLivro = "saldo";
-  var CORES_MOTIVO = { "Pedido da empresa": "var(--tinta)", "De ofício pela Receita": "var(--abaixo)", "Incorporação, fusão ou cisão": "var(--marca-texto)", "Outros motivos": "#C5CBC0" };
+  var CORES_MOTIVO = { "Pedido da empresa": "var(--fecha)", "De ofício pela Receita": "#6F756C", "Incorporação, fusão ou cisão": "var(--tinta)", "Outros motivos": "#CFC7B6" };
   var grade = document.getElementById("graf-livro"), eixoL = document.getElementById("eixo-livro");
   function desenharLivro() {
     var dados = porAno(), f = faixa();
@@ -661,7 +709,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
         var pilha = el("div", "motivos-pilha"); pilha.style.height = (100 * d.fe / max) + "%";
         D.motivos.grupos.forEach(function (g, i) {
           var v = linhasMot[d.ano][i + 1]; if (!v) return;
-          var b = el("b"); b.style.height = (100 * v / d.fe) + "%"; b.style.background = CORES_MOTIVO[g] || "#C5CBC0"; pilha.appendChild(b);
+          var b = el("b"); b.style.height = (100 * v / d.fe) + "%"; b.style.background = CORES_MOTIVO[g] || "#CFC7B6"; pilha.appendChild(b);
         });
         baixo.appendChild(pilha);
       } else {
@@ -688,10 +736,10 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
     document.getElementById("livro-titulo").textContent = (motivo && fSetor.value
       ? "O motivo da baixa só existe para a cidade toda: limpe o setor para ver. "
       : "") + "Aberturas sobem, baixas descem · " + nomeSetor() + " · " + D.anos[0] + " a " + D.anos[1] + ": " + num(tot[0]) + " aberturas e " + num(tot[1]) + " baixas";
-    var leg = [{ cor: "var(--cobalto)", texto: "aberturas" }];
+    var leg = [{ cor: "var(--abre)", texto: "aberturas" }];
     if (motivo && !fSetor.value) D.motivos.grupos.forEach(function (g) { leg.push({ cor: CORES_MOTIVO[g], texto: "baixa: " + g.toLowerCase() }); });
-    else { leg.push({ cor: "var(--abaixo)", texto: "baixas" }); leg.push({ classe: "saldo-legenda", texto: "saldo do ano" }); }
-    if (f[0] !== D.anos[0] || f[1] !== D.anos[1]) leg.push({ cor: "rgba(43,69,216,0.28)", texto: "fora do período escolhido" });
+    else { leg.push({ cor: "var(--fecha)", texto: "baixas" }); leg.push({ classe: "saldo-legenda", texto: "saldo do ano" }); }
+    if (f[0] !== D.anos[0] || f[1] !== D.anos[1]) leg.push({ cor: "rgba(11,110,79,0.28)", texto: "fora do período escolhido" });
     legenda(document.getElementById("livro-legenda"), leg);
     desenharTabAno(dados);
   }
@@ -740,8 +788,8 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
     });
     if (primeira) crescer(cheias, "x");
     var leg = medida === "saldo"
-      ? [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "abriu mais do que fechou" }, { cor: "var(--abaixo)", texto: "fechou mais do que abriu" }]
-      : [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "demais atividades" }];
+      ? [{ cor: "var(--destaque)", texto: "primeira do ranking" }, { cor: "var(--abre)", texto: "abriu mais do que fechou" }, { cor: "var(--fecha)", texto: "fechou mais do que abriu" }]
+      : [{ cor: "var(--destaque)", texto: "primeira do ranking" }, { cor: "var(--abre)", texto: "demais atividades" }];
     legenda(document.getElementById("rank-legenda"), leg);
     desenharTabRank(todos);
   }
@@ -809,7 +857,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
     var alvo = document.getElementById("graf-coorte");
     // linhas: [coorte, abertos, 1 ano, 3 anos, 5 anos, ativos hoje]
     var linhas = D.coorte.filter(function (c) { return c[2] !== null; });
-    var series = [[2, "1 ano", "#8FA0F0"], [3, "3 anos", "var(--cobalto)"], [4, "5 anos", "var(--tinta)"]];
+    var series = [[2, "1 ano", "#6FAF97"], [3, "3 anos", "var(--abre)"], [4, "5 anos", "var(--tinta)"]];
     var W = 640, H = 260, m = { e: 34, d: 12, t: 12, b: 26 };
     var x0 = linhas[0][0], x1 = linhas[linhas.length - 1][0];
     function X(a) { return m.e + (W - m.e - m.d) * (a - x0) / Math.max(1, x1 - x0); }
@@ -858,7 +906,7 @@ pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospac
     D.mei.forEach(function (x) { // [grupo, abertos, % aberturas, sem baixa, % 3 anos, % ativos]
       var li = el("li");
       li.appendChild(el("span", null, x[0]));
-      var t = el("span", "trilho"), f = el("span"); f.style.width = x[4] + "%"; if (x[0] === "Não MEI") f.className = "abaixo";
+      var t = el("span", "trilho"), f = el("span"); f.style.width = x[4] + "%"; if (x[0] !== "Não MEI") f.className = "abaixo";
       t.appendChild(f); t.setAttribute("aria-hidden", "true"); li.appendChild(t);
       li.appendChild(el("b", null, pct(x[4])));
       li.appendChild(el("span", "so-leitor", " sem baixa após 3 anos, de " + num(x[1]) + " abertos"));
