@@ -422,6 +422,14 @@ def main():
     grafico_ranking(r["04_ranking_divisoes"])
     grafico_sobrevivencia(r["05_sobrevivencia_coorte"])
     n = calcular_numeros(r, etl)
+    # Quanto as baixas de ofício (lotes de 2015 e 2018) pesam na sobrevivência de 3 anos das coortes
+    ofi = pd.read_sql_query(
+        "SELECT ano_abertura, SUM(baixada = 1 AND anos_ate_baixa < 3 "
+        "AND motivo_grupo = 'De ofício pela Receita') AS de_oficio_3_anos "
+        "FROM estab WHERE situacao <> 1 AND ano_abertura BETWEEN :sob_ini AND :sob_fim GROUP BY 1",
+        con, params={"sob_ini": SOB_INI, "sob_fim": SOB_FIM})
+    n["sob3_de_oficio_max_por_coorte"] = int(ofi["de_oficio_3_anos"].max())
+    n["sob3_de_oficio_total"] = int(ofi["de_oficio_3_anos"].sum())
     (RESULTADOS / "numeros.json").write_text(json.dumps(n, ensure_ascii=False, indent=2), encoding="utf-8")
     for linha in escrever_conclusoes(n):
         print("-", linha)

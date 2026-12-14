@@ -69,5 +69,7 @@
   "mei_ic_inf": -12.5,
   "mei_ic_sup": -11.6,
   "mei_z": -43.4,
-  "mei_p_menor_0001": true
+  "mei_p_menor_0001": true,
+  "sob3_de_oficio_max_por_coorte": 3,
+  "sob3_de_oficio_total": 10
 }

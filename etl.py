@@ -33,7 +33,7 @@ CAMPINAS = PASTA / "dados" / "campinas"
 LOG = PASTA / "resultados" / "etl_log.csv"
 
 MES = "2026-11"  # pasta mensal mais recente publicada em dez/2026
-# compartilhamento público da Receita Federal (Nextcloud); o token é público
+# link público oficial de download da Receita (Nextcloud); o TOKEN abaixo é o código público desse link, não é senha
 BASE = "https://arquivos.receitafederal.gov.br/public.php/webdav/" + MES + "/"
 TOKEN = "YggdBLfdninEJX9"
 COD_CAMPINAS = "6291"  # código da Receita (tabela Municipios), não o do IBGE (3509502)

@@ -8,7 +8,7 @@ Português | [English](README.en.md)
 
 - De 2021 a 2025, Campinas teve **179.604 aberturas de estabelecimentos e 93.623 baixas: 52,1 baixas para cada 100 aberturas**.
 - O melhor saldo foi de serviços de escritório e apoio administrativo (+8.864). O comércio varejista é o que mais abre (25.280) e também o que mais fecha (16.924).
-- Três anos depois de abrir, 68,7% dos MEI seguiam sem baixa, contra 80,7% de quem nunca foi MEI: 12,1 pontos de diferença, grande demais para ser acaso.
+- Três anos depois de abrir, 68,7% dos MEI seguiam sem baixa, contra 80,7% de quem nunca foi MEI: 12,1 pontos de diferença, estatisticamente clara.
 
 **[Ver o painel interativo](https://carvalhoo3.github.io/empresas-abertas-campinas/painel.html)** (filtro por setor e por ano, ranking das 83 atividades com busca, sobrevivência por ano de abertura)
 
@@ -123,12 +123,12 @@ Peguei os estabelecimentos abertos de 2018 a 2022 (os que já completaram 3 anos
 
 Para saber se essa diferença pode ser sorte, usei um **teste de duas proporções** (`teste_mei` no `analise.py`). A diferença é de 12,1 pontos, com intervalo de 95% de 11,6 a 12,5 pontos, e a estatística z deu 43,4 (em módulo). Em palavras simples: com grupos desse tamanho, uma diferença assim quase nunca apareceria por acaso (valor-p menor que 0,001). Resultado em `resultados/09_teste_mei.csv`.
 
-O teste mostra associação, e não causa. O MEI é mais fácil de abrir e de fechar, e muita gente abre um para testar uma ideia. Ser MEI não faz a empresa fechar.
+O teste não diz por que a diferença existe. Podem pesar o tipo de negócio, o porte e a facilidade de fechar um MEI, que não foram medidos aqui.
 
 ## Dados
 
 - **Fonte:** [Cadastro Nacional da Pessoa Jurídica (CNPJ)](https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj), dados abertos da Receita Federal. Arquivos de novembro de 2026 (data no nome dos arquivos: 14/11/2026): os 10 de estabelecimentos, o do Simples/MEI e as tabelas de CNAE, municípios e motivos. Nomes das divisões e seções da CNAE pela [API de CNAE do IBGE](https://servicodados.ibge.gov.br/api/docs/cnae).
-- **Licença:** a [página do conjunto no dados.gov.br](https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj) informa "Licença: Creative Commons Attribution" (conferido em 14/12/2026). Por ser dado aberto federal, vale também o [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm): reuso livre citando a fonte. Fonte citada: Receita Federal e IBGE.
+- **Licença:** a [página do conjunto no dados.gov.br](https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj) informa "Licença: Creative Commons Attribution" (conferido em 14/12/2026), sem dizer a versão; a atual é a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Por ser dado aberto federal, vale também o [Decreto 8.777/2016](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm): reuso livre citando a fonte. Fonte citada: Receita Federal e IBGE.
 - **Recorte:** município 6291 da tabela de municípios da Receita (Campinas/SP; o código do IBGE é outro). A unidade é o estabelecimento (matriz e filiais), não a empresa.
 - **Período:** aberturas e baixas de 2010 a 2025, os anos completos. 2026 fica fora porque a base é de novembro.
 - **Privacidade:** o CNPJ tem nome de sócio e, no caso do MEI, o nome do dono pode estar na razão social. O ETL nunca lê nome, endereço, telefone, e-mail nem a tabela de sócios. A base de Campinas (que tem o número do CNPJ) fica em `dados/`, fora do Git. O repositório só guarda contagens.
@@ -151,13 +151,14 @@ Receita Federal (11 zips, 5,38 GB) ──> lidos um por vez, em pedaços de 500 
 - **Abertura** é o ano da data de início da atividade; cadastros anulados ficam fora. **Baixa** é a situação "baixada", no ano da data da situação, que é quando a baixa foi registrada. Nas baixas de ofício, isso pode vir anos depois do fechamento real.
 - **A base é uma foto de hoje.** Cada estabelecimento aparece com a situação atual. Quem mudou de endereço para fora de Campinas sai da conta da cidade.
 - **Sobrevivência simples:** conta quem não tem baixa registrada. Inapta ou suspensa conta como "sobrevivente", então o número real tende a ser menor. Só entra o ano de abertura que já completou o prazo.
+- **Lotes de baixa de ofício e sobrevivência:** o lote de 2018 quase não entra na sobrevivência de 3 anos das coortes de 2018 a 2022. Nessas coortes, as baixas de ofício nos 3 primeiros anos foram 10 no total, no máximo 3 por ano de abertura.
 - **MEI** = CNPJ com data de opção pelo MEI na tabela do Simples (é ou já foi MEI).
 
 ## O que eu faria com isso (recomendação de negócio)
 
-1. **Para quem vende para empresas novas em Campinas** (contabilidade, banco, software de gestão), os alvos de volume são comércio varejista e serviços de escritório e apoio administrativo, as duas atividades que mais abrem. No varejo, a carteira gira rápido: para cada 100 aberturas houve 66,9 baixas no mesmo período.
-2. **Para medir a saúde dos negócios da cidade, separar as baixas de ofício.** Sem essa separação, 2015 e 2018 parecem anos de crise, quando foram limpeza de cadastro pela Receita.
-3. **Tratar MEI e não MEI como públicos diferentes.** Os MEI são 76,5% das aberturas de 2018 a 2022 e têm sobrevivência de 3 anos 12,1 pontos menor. Um produto ou programa de apoio para quem está começando deveria acompanhar os dois grupos em separado.
+1. Para quem vende para empresas novas em Campinas (contabilidade, banco, software de gestão), os alvos de volume são comércio varejista e serviços de escritório e apoio administrativo, as duas atividades que mais abrem. No varejo, a carteira gira rápido: para cada 100 aberturas houve 66,9 baixas no mesmo período.
+2. Para medir a saúde dos negócios da cidade, separar as baixas de ofício. Sem essa separação, 2015 e 2018 parecem anos de crise, quando foram limpeza de cadastro pela Receita.
+3. Tratar MEI e não MEI como públicos diferentes. Os MEI são 76,5% das aberturas de 2018 a 2022 e têm sobrevivência de 3 anos 12,1 pontos menor. Um produto ou programa de apoio para quem está começando deveria acompanhar os dois grupos em separado.
 
 ## Como rodar
 
