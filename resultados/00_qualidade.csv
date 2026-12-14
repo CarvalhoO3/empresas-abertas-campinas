@@ -1,0 +1,9 @@
+teste,registros
+estabelecimentos lidos,584997
+CNPJ repetido (básico + ordem),0
+data de início vazia ou inválida,0
+data de início no futuro,5
+baixada sem data de situação,0
+baixada antes de abrir,2
+CNAE fora da tabela do IBGE,0
+situação fora do dicionário,0

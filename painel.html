@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empresas abertas e fechadas em Campinas | Luan Carvalho</title>
+<meta name="description" content="Aberturas e baixas de estabelecimentos em Campinas por atividade, de 2010 a 2025, a partir dos dados abertos do CNPJ da Receita Federal: saldo, ranking e sobrevivência.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: o livro de entradas e baixas (aberturas sobem, baixas descem). */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .filtros, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+/* ---------- próprio deste painel: o livro de entradas e baixas ---------- */
+.filtros { position: sticky; top: 3.3rem; z-index: 15; display: grid; gap: 0.6rem 1rem; margin: 2.25rem 0 0; padding: 0.85rem 1rem; background: color-mix(in srgb, var(--folha) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 1px 2px rgba(24, 32, 45, 0.05), 0 6px 18px -10px rgba(24, 32, 45, 0.25); }
+.filtros-titulo { margin: 0; font-size: var(--mini); font-weight: 700; color: var(--grafite); }
+.filtros-resumo { margin: 0; font-size: var(--mini); color: var(--grafite); max-width: none; }
+.filtros-resumo strong { color: var(--tinta); }
+.filtros .limpar { min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1.5px solid var(--linha-forte); background: transparent; font: inherit; font-size: var(--mini); font-weight: 600; color: var(--tinta); cursor: pointer; transition: border-color var(--rapido), transform var(--rapido) var(--saida); }
+.filtros .limpar:hover { border-color: var(--tinta); }
+.filtros .limpar:active { transform: scale(0.97); }
+.filtros .limpar[hidden] { display: none; }
+@media (min-width: 48rem) { .filtros { grid-template-columns: 1.4fr 1fr auto; align-items: end; } .filtros-resumo { grid-column: 1 / -1; } }
+@media (max-width: 47.99rem) { .filtros { position: static; } }
+
+.livro { position: relative; }
+.livro-grade { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.ano-col { display: grid; grid-template-rows: 9.5rem 1px 7rem; cursor: default; border-radius: 3px; outline-offset: 2px; }
+.ano-col:hover, .ano-col:focus-visible { background: var(--papel-2); }
+.meia { position: relative; display: flex; }
+.meia.cima { align-items: flex-end; }
+.meia.baixo { align-items: flex-start; }
+.meia span { display: block; width: 100%; height: 100%; transition: transform 520ms var(--saida); }
+.meia.cima span { background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; }
+.meia.baixo span { background: repeating-linear-gradient(135deg, var(--abaixo) 0 5px, #6C7586 5px 7px); border-radius: 0 0 3px 3px; transform-origin: top; }
+.ano-col.fora .meia span { opacity: 0.28; }
+.eixo-zero { background: var(--tinta); }
+.saldo-marca { position: absolute; left: 50%; width: 0.55rem; height: 0.55rem; margin-left: -0.275rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); z-index: 2; transition: top 520ms var(--saida); }
+.livro-eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; }
+.livro-rotulo { position: absolute; left: 0; font-size: var(--mini); font-weight: 650; color: var(--grafite); pointer-events: none; }
+.livro-rotulo.r-cima { top: 0; }
+.livro-rotulo.r-baixo { bottom: 1.6rem; }
+.saldo-legenda i { width: 0.7rem !important; height: 0.7rem !important; border-radius: 50% !important; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
+.motivos-pilha { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; gap: 1px; }
+.motivos-pilha b { display: block; width: 100%; }
+
+/* Barras de saldo centradas no zero */
+.barra-trilho.zero { background: linear-gradient(var(--linha-forte), var(--linha-forte)) no-repeat 50% 0 / 1px 100%; }
+.barra-cheia.neg { background: var(--abaixo); }
+
+/* Linha de sobrevivência (SVG próprio) */
+.linha-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.linha-svg .grade { stroke: var(--linha); stroke-width: 1; }
+.linha-svg .rot { fill: var(--grafite); font-size: 11px; font-family: var(--fonte); }
+.linha-svg .serie { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.linha-svg circle { stroke: var(--folha); stroke-width: 2; }
+.linha-svg .alvo { fill: transparent; stroke: none; cursor: default; }
+.linha-svg .alvo:focus-visible { outline: none; }
+.linha-svg .alvo:focus-visible + circle, .linha-svg .alvo:hover + circle { r: 6; }
+
+.duas { display: grid; gap: 1.25rem; }
+@media (min-width: 62rem) { .duas { grid-template-columns: 1fr 1fr; } }
+.mei-comp { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.mei-comp li { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 0.75rem; align-items: center; font-size: var(--mini); }
+.mei-comp .trilho { height: 0.85rem; margin: 0; }
+.mei-comp b { text-align: right; font-size: var(--pequeno); }
+.teste { margin: 0.9rem 0 0; padding: 0.75rem 0.9rem; background: var(--papel); border-radius: 4px; font-size: var(--mini); color: var(--grafite); max-width: none; }
+.teste strong { color: var(--tinta); }
+
+/* Pipeline */
+.pipeline { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: etapa; }
+.pipeline li { position: relative; display: grid; gap: 0.15rem; padding: 1rem 1.1rem; background: var(--papel); }
+.pipeline li:first-child { border-radius: 4px 4px 0 0; }
+.pipeline li:last-child { border-radius: 0 0 4px 4px; background: var(--tinta); color: var(--papel); }
+.pipeline li:last-child .p-rot { color: #C5CBC0; }
+.p-rot { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.p-val { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+.p-det { font-size: 0.75rem; color: inherit; opacity: 0.8; }
+@media (min-width: 52rem) {
+  .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pipeline li:first-child { border-radius: 4px 0 0 4px; }
+  .pipeline li:last-child { border-radius: 0 4px 4px 0; }
+  .pipeline li:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; z-index: 1; width: 16px; height: 16px; margin-top: -8px; background: var(--papel); border-top: 2px solid var(--tinta); border-right: 2px solid var(--tinta); transform: rotate(45deg); }
+}
+.metricas-etl { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--pequeno); color: var(--grafite); }
+.metricas-etl strong { color: var(--tinta); }
+pre.codigo { margin: 1rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E1E5DE; border-radius: 4px; font-size: 0.78rem; line-height: 1.55; }
+pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#ano-a-ano">Ano a ano</a></li>
+      <li class="nav-secao"><a href="#atividades">Atividades</a></li>
+      <li class="nav-secao"><a href="#sobrevivencia">Sobrevivência</a></li>
+      <li class="nav-secao"><a href="#pipeline">Pipeline</a></li>
+      <li><a href="https://github.com/CarvalhoO3/empresas-abertas-campinas">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Engenharia e análise de dados · CNPJ da Receita Federal · Campinas, 2010 a 2025</p>
+    <h1 id="titulo">Quais atividades mais abrem e mais fecham empresas em Campinas</h1>
+    <p class="lide">Li 19,2 GB de arquivos da Receita, um zip de cada vez, e fiquei com os 584.997 estabelecimentos da cidade. De 2021 a 2025, <span class="grifo">Serviços de escritório, de apoio administrativo e outros serviços prestados principalmente às empresas teve o melhor saldo: 8.864 a mais</span> entre aberturas e baixas.</p>
+
+    <ul class="indicadores" aria-label="Indicadores de 2021 a 2025">
+      <li><span class="ind-rotulo">Aberturas, 2021 a 2025</span><span class="ind-valor">179.604</span><span class="ind-contexto">41.575 só em 2025. 74,2% são ou já foram MEI.</span></li>
+      <li><span class="ind-rotulo">Baixas, 2021 a 2025</span><span class="ind-valor">93.623</span><span class="ind-contexto">52,1 baixas para cada 100 aberturas. 0,1% feitas de ofício pela Receita.</span></li>
+      <li><span class="ind-rotulo">Saldo, 2021 a 2025</span><span class="ind-valor">85.981</span><span class="ind-contexto">Aberturas menos baixas. 41,0% dele vem de só 5 atividades.</span></li>
+      <li><span class="ind-rotulo">Sem baixa após 3 anos</span><span class="ind-valor">71,9<small>%</small></span><span class="ind-contexto">Média dos abertos de 2018 a 2022. MEI: 68,7%; quem nunca foi MEI: 80,7%.</span></li>
+    </ul>
+
+    <form class="filtros so-com-js" id="filtros" aria-labelledby="filtros-titulo" onsubmit="return false">
+      <p class="filtros-titulo so-leitor" id="filtros-titulo">Filtros do painel</p>
+      <div class="campo">
+        <label for="f-setor">Setor (seção da CNAE)</label>
+        <select id="f-setor"><option value="">Todos os setores</option></select>
+      </div>
+      <div class="campo">
+        <label for="f-ano">Período do ranking</label>
+        <select id="f-ano"></select>
+      </div>
+      <button type="button" class="limpar" id="f-limpar" hidden>Limpar filtros</button>
+      <p class="filtros-resumo" id="f-resumo" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="secao" id="ano-a-ano" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">A cidade abre mais do que fecha?</h2>
+      <p class="resposta">Sim, em todos os anos. De 2010 a 2025 foram <strong>382.532 aberturas</strong> e 178.300 baixas. Em 2025, 41.575 aberturas contra 23.647 baixas.</p>
+      <p class="apoio">O pico de baixas foi em 2.025 (23.647). Os saltos de 2015 e 2018 vieram de baixas em lote feitas pela própria Receita (6.964 e 10.361), limpando o cadastro: troque a visão para ver quem pediu cada baixa.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-livro">
+          <legend>Visão do gráfico ano a ano</legend>
+          <button type="button" class="chip" data-visao="saldo" aria-pressed="true">Aberturas x baixas</button>
+          <button type="button" class="chip" data-visao="motivo" aria-pressed="false">Baixas por motivo</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="livro-titulo" aria-live="polite"></p>
+      <div class="livro so-com-js">
+        <ul class="livro-grade" id="graf-livro" aria-describedby="livro-titulo"></ul>
+        <ul class="livro-eixo" id="eixo-livro" aria-hidden="true"></ul>
+      </div>
+      <div class="legenda-media so-com-js" id="livro-legenda"></div>
+      <img class="reserva-img" src="graficos/aberturas_fechamentos.png" alt="Aberturas e baixas de estabelecimentos em Campinas por ano, 2010 a 2025" loading="lazy" width="1350" height="690">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver os números em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela ano a ano, com rolagem">
+          <table id="tab-ano">
+            <caption class="so-leitor">Aberturas, baixas e saldo por ano, para o setor escolhido.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="ab"><button type="button">Aberturas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="fe"><button type="button">Baixas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="saldo"><button type="button">Saldo<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="atividades" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quem mais abre, quem mais fecha e onde o saldo é melhor?</h2>
+      <p class="resposta">De 2021 a 2025, <strong>Comércio varejista</strong> é a atividade que mais abre (25.280) e a que mais fecha (16.924 baixas). O melhor saldo é de <strong>Serviços de escritório, de apoio administrativo e outros serviços prestados principalmente às empresas</strong> (8.864).</p>
+      <p class="apoio">Entre as atividades com 1.000 aberturas ou mais, Atividades de atenção à saúde humana tem só 19,1 baixas por 100 aberturas; Atividades de organizações associativas tem 125,5. Use os filtros acima para escolher setor e ano.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-rank">
+          <legend>Medida do ranking de atividades</legend>
+          <button type="button" class="chip" data-medida="saldo" aria-pressed="true">Saldo</button>
+          <button type="button" class="chip" data-medida="ab" aria-pressed="false">Aberturas</button>
+          <button type="button" class="chip" data-medida="fe" aria-pressed="false">Baixas</button>
+          <button type="button" class="chip" data-medida="razao" aria-pressed="false">Baixas por 100 aberturas</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="rank-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-rank" aria-describedby="rank-titulo"></ul>
+      <div class="legenda-media so-com-js" id="rank-legenda"></div>
+      <img class="reserva-img" src="graficos/saldo_por_atividade.png" alt="Saldo por atividade de 2021 a 2025: as 8 maiores e as 5 menores" loading="lazy" width="1350" height="840">
+      <details class="ver-tabela so-com-js" id="det-rank">
+        <summary>Ver todas as atividades em tabela, com busca</summary>
+        <div class="campo" style="margin: 0.5rem 0 0.75rem">
+          <label for="busca-ativ">Buscar atividade</label>
+          <input type="search" id="busca-ativ" placeholder="Ex.: restaurante, construção, saúde" autocomplete="off">
+        </div>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela de atividades, com rolagem">
+          <table id="tab-rank">
+            <caption class="so-leitor">Aberturas, baixas e saldo por divisão da CNAE no período e setor escolhidos. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Atividade (divisão CNAE)<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="ab"><button type="button">Aberturas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="fe"><button type="button">Baixas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="saldo"><button type="button">Saldo<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="razao"><button type="button">Baixas por 100 aberturas<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">Atividade = divisão da CNAE (2 primeiros dígitos) da atividade principal. Baixas por 100 aberturas só aparece com 30 aberturas ou mais.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="sobrevivencia" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">Quantas continuam abertas depois de alguns anos?</h2>
+      <p class="resposta">Dos abertos de 2018 a 2022, <strong>71,9%</strong> não tinham baixa 3 anos depois. Por setor, vai de 64,1% (Educação) a 90,5% (Atividades imobiliárias).</p>
+      <p class="apoio">Sobrevivência simples: conta quem não tem baixa registrada. Empresa inapta ou parada sem baixa conta como sobrevivente, então o número real tende a ser menor.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo so-com-js">Sem baixa registrada depois de 1, 3 e 5 anos, por ano de abertura<span>% dos estabelecimentos abertos no ano. Só aparecem anos que já completaram o prazo.</span></p>
+      <div class="so-com-js" id="graf-coorte"></div>
+      <div class="legenda-media so-com-js" id="coorte-legenda"></div>
+      <img class="reserva-img" src="graficos/sobrevivencia_coorte.png" alt="Sobrevivência por ano de abertura" loading="lazy" width="1350" height="630">
+      <div class="duas so-com-js" style="margin-top: 1.75rem">
+        <div>
+          <p class="painel-titulo">Sem baixa após 3 anos, por setor<span>Abertos de 2018 a 2022; setores com 500 aberturas ou mais.</span></p>
+          <ul class="barras" id="graf-secao" aria-label="Sobrevivência de 3 anos por setor"></ul>
+        </div>
+        <div>
+          <p class="painel-titulo">MEI e quem nunca foi MEI<span>Mesmo recorte: abertos de 2018 a 2022.</span></p>
+          <ul class="mei-comp" id="graf-mei"></ul>
+          <p class="teste">Diferença de <strong>-12,1 pontos</strong> (intervalo de 95%: -12,5 a -11,6). Num teste de duas proporções, z = -43,4: diferença grande demais para ser acaso. Isso mostra associação, não causa: o MEI é mais simples de abrir e de fechar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="pipeline" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Engenharia de dados</span>
+      <h2 id="s4">Como 19,2 GB viraram 12,3 MB</h2>
+      <p class="resposta">O arquivo inteiro do CNPJ não cabe na memória de um notebook comum. O ETL baixa um zip por vez, lê o CSV em pedaços de 500 mil linhas direto de dentro do zip e guarda só Campinas.</p>
+      <p class="apoio">Pico de memória medido no processo: 301 MB. Cada zip é apagado depois de processado, então o disco nunca guarda mais de um arquivo grande.</p>
+    </div>
+    <div class="painel">
+      <ol class="pipeline" aria-label="Etapas do ETL">
+        <li><span class="p-rot">1. Baixar</span><span class="p-val">5,4 GB</span><span class="p-det">11 zips da Receita (10 de estabelecimentos e o Simples)</span></li>
+        <li><span class="p-rot">2. Ler em pedaços</span><span class="p-val">19,2 GB</span><span class="p-det">de CSV, sem descompactar no disco</span></li>
+        <li><span class="p-rot">3. Filtrar Campinas</span><span class="p-val">74.373.417</span><span class="p-det">linhas lidas, 584.997 ficaram</span></li>
+        <li><span class="p-rot">4. Gravar</span><span class="p-val">12,3 MB</span><span class="p-det">em Parquet, depois SQLite para as consultas</span></li>
+      </ol>
+      <ul class="metricas-etl">
+        <li>Tempo de processamento: <strong>65,2 min</strong></li>
+        <li>Pico de memória: <strong>301 MB</strong></li>
+        <li>Simples lido: <strong>51.328.896 linhas</strong></li>
+      </ul>
+      <details class="ver-tabela">
+        <summary>Ver arquivo por arquivo</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Medidas do ETL por arquivo, com rolagem">
+          <table id="tab-etl">
+            <caption class="so-leitor">Tamanho, linhas lidas, linhas de Campinas e tempo de cada arquivo.</caption>
+            <thead><tr><th scope="col">Arquivo</th><th scope="col" class="num">Zip (MB)</th><th scope="col" class="num">Linhas lidas</th><th scope="col" class="num">Linhas de Campinas</th><th scope="col" class="num">Segundos</th></tr></thead>
+            <tbody><tr><td>Estabelecimentos0.zip</td><td class="num">2.213,9</td><td class="num">31.592.502</td><td class="num">248.691</td><td class="num">1.609</td></tr><tr><td>Estabelecimentos1.zip</td><td class="num">326,2</td><td class="num">4.753.435</td><td class="num">36.890</td><td class="num">180</td></tr><tr><td>Estabelecimentos2.zip</td><td class="num">320,6</td><td class="num">4.753.435</td><td class="num">38.089</td><td class="num">263</td></tr><tr><td>Estabelecimentos3.zip</td><td class="num">352,1</td><td class="num">4.753.435</td><td class="num">36.838</td><td class="num">56</td></tr><tr><td>Estabelecimentos4.zip</td><td class="num">324,3</td><td class="num">4.753.435</td><td class="num">37.163</td><td class="num">58</td></tr><tr><td>Estabelecimentos5.zip</td><td class="num">322,2</td><td class="num">4.753.435</td><td class="num">38.339</td><td class="num">47</td></tr><tr><td>Estabelecimentos6.zip</td><td class="num">351,0</td><td class="num">4.753.435</td><td class="num">37.020</td><td class="num">42</td></tr><tr><td>Estabelecimentos7.zip</td><td class="num">321,8</td><td class="num">4.753.435</td><td class="num">36.867</td><td class="num">45</td></tr><tr><td>Estabelecimentos8.zip</td><td class="num">334,9</td><td class="num">4.753.435</td><td class="num">37.627</td><td class="num">46</td></tr><tr><td>Estabelecimentos9.zip</td><td class="num">341,3</td><td class="num">4.753.435</td><td class="num">37.473</td><td class="num">60</td></tr><tr><td>Simples.zip</td><td class="num">299,2</td><td class="num">51.328.896</td><td class="num">428.919</td><td class="num">1.508</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+      <pre class="codigo"><code>for pedaco in pd.read_csv(zip.open(csv), sep=";", encoding="latin-1",
+                          header=None, dtype=str, usecols=colunas,
+                          chunksize=500_000):
+    partes.append(pedaco[pedaco["municipio"] == "6291"])  # Campinas</code></pre>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s5">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por 9 consultas SQL e um teste estatístico que o analise.py roda. Nenhum CNPJ, nome ou sócio aparece aqui: só contagens.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd><a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">Cadastro Nacional da Pessoa Jurídica (CNPJ)</a>, dados abertos da Receita Federal, arquivos de novembro de 2026 (referência 14/11/2026). Nomes das divisões da CNAE pela API do IBGE.</dd></div>
+        <div><dt>Licença</dt><dd>Creative Commons Attribution, conforme a <a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">página do conjunto no dados.gov.br</a>. Dados abertos federais também seguem o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a>: uso livre citando a fonte.</dd></div>
+        <div><dt>Recorte</dt><dd>Município 6291 da tabela de municípios da Receita (Campinas/SP; o código do IBGE é outro). Conta estabelecimentos (matriz e filial), não empresas.</dd></div>
+        <div><dt>Abertura</dt><dd>Ano da data de início da atividade. Cadastros anulados ficam fora.</dd></div>
+        <div><dt>Baixa</dt><dd>Situação cadastral baixada, no ano da data da situação. Essa é a data em que a baixa foi registrada: pode vir anos depois do fechamento real, sobretudo nas baixas de ofício, feitas pela Receita em lote.</dd></div>
+        <div><dt>MEI</dt><dd>CNPJ com data de opção pelo MEI na tabela do Simples (é ou já foi MEI).</dd></div>
+        <div><dt>Cuidados</dt><dd>A base é uma foto de hoje: mostra a situação atual de cada estabelecimento, não o histórico. Inaptas e suspensas não entram como baixa. Mudança de endereço para fora de Campinas some da conta da cidade.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/empresas-abertas-campinas">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Receita Federal, dados abertos do CNPJ (licença Creative Commons Atribuição) e IBGE (CNAE). Só números agregados; análise de dados históricos.</p>
+    <p>Luan Carvalho · Python (pandas, pyarrow) · SQL (SQLite) · Parquet</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">{"anos":[2010,2025],"recente":2021,"divisoes":{"01":["Agricultura, pecuária e serviços relacionados","A"],"02":["Produção florestal","A"],"03":["Pesca e aqüicultura","A"],"07":["Extração de minerais metálicos","B"],"08":["Extração de minerais não-metálicos","B"],"09":["Atividades de apoio à extração de minerais","B"],"10":["Fabricação de produtos alimentícios","C"],"11":["Fabricação de bebidas","C"],"13":["Fabricação de produtos têxteis","C"],"14":["Confecção de artigos do vestuário e acessórios","C"],"15":["Preparação de couros e fabricação de artefatos de couro, artigos para viagem e calçados","C"],"16":["Fabricação de produtos de madeira","C"],"17":["Fabricação de celulose, papel e produtos de papel","C"],"18":["Impressão e reprodução de gravações","C"],"19":["Fabricação de coque, de produtos derivados do petróleo e de biocombustíveis","C"],"20":["Fabricação de produtos químicos","C"],"21":["Fabricação de produtos farmoquímicos e farmacêuticos","C"],"22":["Fabricação de produtos de borracha e de material plástico","C"],"23":["Fabricação de produtos de minerais não-metálicos","C"],"24":["Metalurgia","C"],"25":["Fabricação de produtos de metal, exceto máquinas  e equipamentos","C"],"26":["Fabricação de equipamentos de informática, produtos eletrônicos e ópticos","C"],"27":["Fabricação de máquinas, aparelhos e materiais elétricos","C"],"28":["Fabricação de máquinas e equipamentos","C"],"29":["Fabricação de veículos automotores, reboques e carrocerias","C"],"30":["Fabricação de outros equipamentos de transporte, exceto veículos automotores","C"],"31":["Fabricação de móveis","C"],"32":["Fabricação de produtos diversos","C"],"33":["Manutenção, reparação e instalação de máquinas e equipamentos","C"],"35":["Eletricidade, gás e outras utilidades","D"],"36":["Captação, tratamento e distribuição de água","E"],"37":["Esgoto e atividades relacionadas","E"],"38":["Coleta, tratamento e disposição de resíduos; recuperação de materiais","E"],"39":["Descontaminação e outros serviços de gestão de resíduos","E"],"41":["Construção de edifícios","F"],"42":["Obras de infra-estrutura","F"],"43":["Serviços especializados para construção","F"],"45":["Comércio e reparação de veículos automotores e motocicletas","G"],"46":["Comércio por atacado, exceto veículos automotores e motocicletas","G"],"47":["Comércio varejista","G"],"49":["Transporte terrestre","H"],"50":["Transporte aquaviário","H"],"51":["Transporte aéreo","H"],"52":["Armazenamento e atividades auxiliares dos transportes","H"],"53":["Correio e outras atividades de entrega","H"],"55":["Alojamento","I"],"56":["Alimentação","I"],"58":["Edição e edição integrada à impressão","J"],"59":["Atividades cinematográficas, produção de vídeos e de programas de televisão; gravação de som e edição de música","J"],"60":["Atividades de rádio e de televisão","J"],"61":["Telecomunicações","J"],"62":["Atividades dos serviços de tecnologia da informação","J"],"63":["Atividades de prestação de serviços de informação","J"],"64":["Atividades de serviços financeiros","K"],"65":["Seguros, resseguros, previdência complementar e planos de saúde","K"],"66":["Atividades auxiliares dos serviços financeiros, seguros, previdência complementar e planos de saúde","K"],"68":["Atividades imobiliárias","L"],"69":["Atividades jurídicas, de contabilidade e de auditoria","M"],"70":["Atividades de sedes de empresas e de consultoria em gestão empresarial","M"],"71":["Serviços de arquitetura e engenharia; testes e análises técnicas","M"],"72":["Pesquisa e desenvolvimento científico","M"],"73":["Publicidade e pesquisa de mercado","M"],"74":["Outras atividades profissionais, científicas e técnicas","M"],"75":["Atividades veterinárias","M"],"77":["Aluguéis não-imobiliários e gestão de ativos intangíveis não-financeiros","N"],"78":["Seleção, agenciamento e locação de mão-de-obra","N"],"79":["Agências de viagens, operadores turísticos e serviços de reservas","N"],"80":["Atividades de vigilância, segurança e investigação","N"],"81":["Serviços para edifícios e atividades paisagísticas","N"],"82":["Serviços de escritório, de apoio administrativo e outros serviços prestados principalmente às empresas","N"],"84":["Administração pública, defesa e seguridade social","O"],"85":["Educação","P"],"86":["Atividades de atenção à saúde humana","Q"],"87":["Atividades de atenção à saúde humana integradas com assistência social, prestadas em residências coletivas e particulares","Q"],"88":["Serviços de assistência social sem alojamento","Q"],"90":["Atividades artísticas, criativas e de espetáculos","R"],"91":["Atividades ligadas ao patrimônio cultural e ambiental","R"],"92":["Atividades de exploração de jogos de azar e apostas","R"],"93":["Atividades esportivas e de recreação e lazer","R"],"94":["Atividades de organizações associativas","S"],"95":["Reparação e manutenção de equipamentos de informática e comunicação e de objetos pessoais e domésticos","S"],"96":["Outras atividades de serviços pessoais","S"],"97":["Serviços domésticos","T"],"99":["Organismos internacionais e outras instituições extraterritoriais","U"]},"secoes":{"A":"Agricultura, pecuária, produção florestal, pesca e aqüicultura","B":"Indústrias extrativas","C":"Indústrias de transformação","D":"Eletricidade e gás","E":"Água, esgoto, atividades de gestão de resíduos e descontaminação","F":"Construção","G":"Comércio; reparação de veículos automotores e motocicletas","H":"Transporte, armazenagem e correio","I":"Alojamento e alimentação","J":"Informação e comunicação","K":"Atividades financeiras, de seguros e serviços relacionados","L":"Atividades imobiliárias","M":"Atividades profissionais, científicas e técnicas","N":"Atividades administrativas e serviços complementares","O":"Administração pública, defesa e seguridade social","P":"Educação","Q":"Saúde humana e serviços sociais","R":"Artes, cultura, esporte e recreação","S":"Outras atividades de serviços","T":"Serviços domésticos","U":"Organismos internacionais e outras instituições extraterritoriais"},"da":[["01",2010,69,9],["01",2011,70,13],["01",2012,62,19],["01",2013,49,10],["01",2014,46,15],["01",2015,66,26],["01",2016,55,23],["01",2017,62,29],["01",2018,79,29],["01",2019,132,31],["01",2020,133,26],["01",2021,145,50],["01",2022,110,47],["01",2023,145,49],["01",2024,125,62],["01",2025,158,76],["02",2010,2,1],["02",2011,1,0],["02",2012,2,0],["02",2013,1,0],["02",2014,9,2],["02",2015,1,1],["02",2016,1,0],["02",2017,1,0],["02",2018,2,2],["02",2019,1,0],["02",2020,2,0],["02",2021,2,1],["02",2022,2,1],["02",2023,2,4],["02",2024,7,0],["02",2025,1,4],["03",2010,2,1],["03",2011,0,4],["03",2012,7,1],["03",2013,1,2],["03",2014,3,1],["03",2015,1,10],["03",2016,4,1],["03",2017,2,3],["03",2018,1,2],["03",2019,7,0],["03",2020,5,1],["03",2021,3,1],["03",2022,1,1],["03",2023,0,4],["03",2024,2,3],["03",2025,1,2],["07",2010,0,1],["07",2011,1,0],["07",2019,1,1],["07",2021,1,0],["07",2024,0,1],["08",2010,0,1],["08",2012,1,0],["08",2013,1,0],["08",2015,0,2],["08",2016,0,1],["08",2017,1,1],["08",2018,1,1],["08",2019,0,1],["08",2020,0,1],["08",2021,0,1],["08",2024,0,2],["09",2015,0,1],["09",2017,0,1],["09",2020,1,0],["09",2022,0,1],["09",2023,1,0],["09",2025,1,0],["10",2010,95,12],["10",2011,89,9],["10",2012,92,8],["10",2013,133,31],["10",2014,119,28],["10",2015,187,72],["10",2016,208,79],["10",2017,210,96],["10",2018,249,187],["10",2019,362,125],["10",2020,511,106],["10",2021,548,195],["10",2022,434,225],["10",2023,465,294],["10",2024,534,322],["10",2025,675,410],["11",2010,1,0],["11",2011,1,1],["11",2013,1,0],["11",2014,3,0],["11",2015,3,3],["11",2016,3,1],["11",2017,5,2],["11",2018,2,0],["11",2020,4,3],["11",2021,3,0],["11",2022,4,0],["11",2023,1,1],["11",2025,5,4],["13",2010,26,1],["13",2011,23,1],["13",2012,28,2],["13",2013,44,4],["13",2014,27,11],["13",2015,32,19],["13",2016,70,15],["13",2017,73,25],["13",2018,79,64],["13",2019,93,25],["13",2020,106,21],["13",2021,128,34],["13",2022,99,48],["13",2023,87,68],["13",2024,73,68],["13",2025,60,52],["14",2010,158,15],["14",2011,128,20],["14",2012,136,28],["14",2013,158,35],["14",2014,137,44],["14",2015,122,113],["14",2016,127,50],["14",2017,164,91],["14",2018,171,235],["14",2019,177,79],["14",2020,242,97],["14",2021,215,90],["14",2022,168,97],["14",2023,157,119],["14",2024,181,123],["14",2025,188,157],["15",2010,10,1],["15",2011,15,0],["15",2012,3,0],["15",2013,18,2],["15",2014,6,4],["15",2015,11,18],["15",2016,15,5],["15",2017,7,6],["15",2018,8,14],["15",2019,13,10],["15",2020,15,7],["15",2021,15,8],["15",2022,9,6],["15",2023,13,10],["15",2024,15,7],["15",2025,33,19],["16",2010,18,2],["16",2011,23,2],["16",2012,25,2],["16",2013,33,7],["16",2014,21,10],["16",2015,36,16],["16",2016,26,10],["16",2017,34,14],["16",2018,37,51],["16",2019,43,20],["16",2020,43,13],["16",2021,45,21],["16",2022,44,21],["16",2023,51,26],["16",2024,76,39],["16",2025,64,50],["17",2010,3,2],["17",2011,12,3],["17",2012,14,1],["17",2013,24,2],["17",2014,11,9],["17",2015,22,12],["17",2016,20,8],["17",2017,25,10],["17",2018,24,17],["17",2019,22,12],["17",2020,22,8],["17",2021,40,11],["17",2022,38,17],["17",2023,27,20],["17",2024,28,30],["17",2025,36,18],["18",2010,36,8],["18",2011,31,5],["18",2012,38,4],["18",2013,43,8],["18",2014,42,11],["18",2015,41,28],["18",2016,65,19],["18",2017,68,31],["18",2018,80,59],["18",2019,154,42],["18",2020,125,47],["18",2021,133,54],["18",2022,125,49],["18",2023,96,65],["18",2024,92,81],["18",2025,87,93],["19",2010,1,0],["19",2012,0,1],["19",2014,0,1],["19",2015,0,1],["19",2021,1,0],["19",2025,0,1],["20",2010,5,2],["20",2011,5,1],["20",2012,6,3],["20",2013,10,7],["20",2014,6,2],["20",2015,5,10],["20",2016,4,4],["20",2017,14,9],["20",2018,5,17],["20",2019,0,6],["20",2020,1,2],["20",2021,0,3],["20",2022,1,0],["20",2023,4,5],["20",2024,2,0],["20",2025,5,5],["21",2011,0,1],["21",2012,4,2],["21",2013,1,0],["21",2014,2,2],["21",2015,0,2],["21",2017,1,1],["21",2018,1,1],["21",2019,1,0],["21",2020,0,2],["21",2021,1,0],["21",2022,1,3],["21",2024,0,1],["21",2025,2,2],["22",2010,8,4],["22",2011,4,5],["22",2012,8,3],["22",2013,13,5],["22",2014,14,3],["22",2015,6,24],["22",2016,13,6],["22",2017,13,3],["22",2018,11,9],["22",2019,15,8],["22",2020,12,8],["22",2021,16,6],["22",2022,19,5],["22",2023,20,8],["22",2024,25,13],["22",2025,23,17],["23",2010,15,3],["23",2011,17,1],["23",2012,14,4],["23",2013,20,4],["23",2014,22,7],["23",2015,16,35],["23",2016,13,8],["23",2017,18,13],["23",2018,34,29],["23",2019,47,12],["23",2020,48,15],["23",2021,57,16],["23",2022,46,14],["23",2023,44,30],["23",2024,43,31],["23",2025,57,35],["24",2010,0,3],["24",2011,2,0],["24",2014,1,1],["24",2015,1,3],["24",2016,0,1],["24",2017,1,0],["24",2018,1,2],["24",2020,1,1],["24",2022,1,1],["24",2024,1,2],["25",2010,72,13],["25",2011,88,14],["25",2012,104,9],["25",2013,126,13],["25",2014,137,31],["25",2015,142,91],["25",2016,157,41],["25",2017,170,50],["25",2018,229,193],["25",2019,277,73],["25",2020,270,85],["25",2021,329,113],["25",2022,324,114],["25",2023,260,168],["25",2024,333,190],["25",2025,378,205],["26",2010,7,9],["26",2011,4,2],["26",2012,8,3],["26",2013,4,3],["26",2014,2,2],["26",2015,4,8],["26",2016,5,3],["26",2017,3,3],["26",2018,1,7],["26",2019,1,6],["26",2020,5,2],["26",2021,2,5],["26",2022,4,4],["26",2023,5,2],["26",2024,3,4],["26",2025,2,2],["27",2010,4,1],["27",2011,3,6],["27",2012,4,2],["27",2013,6,2],["27",2014,2,4],["27",2015,6,7],["27",2016,6,0],["27",2017,5,5],["27",2018,3,1],["27",2019,5,5],["27",2020,3,3],["27",2021,8,1],["27",2022,14,5],["27",2023,4,4],["27",2024,10,3],["27",2025,4,1],["28",2010,9,2],["28",2011,7,4],["28",2012,8,3],["28",2013,8,5],["28",2014,7,2],["28",2015,7,24],["28",2016,4,10],["28",2017,7,4],["28",2018,6,1],["28",2019,8,5],["28",2020,8,3],["28",2021,8,7],["28",2022,5,5],["28",2023,6,4],["28",2024,6,6],["28",2025,6,4],["29",2010,8,1],["29",2011,8,2],["29",2012,8,0],["29",2013,5,1],["29",2014,8,2],["29",2015,4,10],["29",2016,7,3],["29",2017,12,3],["29",2018,6,9],["29",2019,8,0],["29",2020,14,3],["29",2021,6,9],["29",2022,5,2],["29",2023,10,6],["29",2024,10,5],["29",2025,17,8],["30",2011,2,0],["30",2012,1,1],["30",2013,1,0],["30",2014,0,1],["30",2015,0,4],["30",2016,0,1],["30",2017,0,1],["30",2018,0,1],["30",2020,1,0],["30",2021,1,0],["30",2022,1,1],["30",2023,0,2],["30",2025,1,0],["31",2010,46,2],["31",2011,36,6],["31",2012,44,1],["31",2013,62,8],["31",2014,65,7],["31",2015,66,27],["31",2016,78,15],["31",2017,79,28],["31",2018,89,101],["31",2019,116,25],["31",2020,110,24],["31",2021,131,37],["31",2022,115,43],["31",2023,110,55],["31",2024,123,71],["31",2025,129,58],["32",2010,84,3],["32",2011,96,5],["32",2012,82,6],["32",2013,112,15],["32",2014,127,36],["32",2015,152,49],["32",2016,137,70],["32",2017,126,63],["32",2018,139,196],["32",2019,177,43],["32",2020,148,47],["32",2021,198,61],["32",2022,167,92],["32",2023,152,124],["32",2024,172,121],["32",2025,193,129],["33",2010,120,8],["33",2011,121,8],["33",2012,146,20],["33",2013,198,26],["33",2014,171,34],["33",2015,159,61],["33",2016,185,60],["33",2017,238,78],["33",2018,280,191],["33",2019,355,102],["33",2020,286,93],["33",2021,312,150],["33",2022,324,147],["33",2023,315,155],["33",2024,337,198],["33",2025,335,201],["35",2010,27,1],["35",2011,9,8],["35",2012,8,3],["35",2013,2,1],["35",2014,5,2],["35",2015,2,0],["35",2016,1,0],["35",2017,14,6],["35",2018,8,1],["35",2019,26,2],["35",2020,12,6],["35",2021,1,2],["35",2022,4,0],["35",2023,10,4],["35",2024,4,6],["35",2025,4,7],["36",2010,1,0],["36",2012,2,0],["36",2013,1,0],["36",2014,11,0],["36",2015,4,1],["36",2016,1,1],["36",2018,0,2],["36",2019,1,1],["36",2020,5,3],["36",2021,3,1],["36",2022,1,0],["36",2023,3,1],["36",2024,2,0],["36",2025,1,1],["37",2010,2,0],["37",2011,2,2],["37",2012,2,0],["37",2013,1,0],["37",2014,14,2],["37",2015,1,1],["37",2016,1,3],["37",2017,1,0],["37",2018,17,3],["37",2019,7,3],["37",2020,5,2],["37",2021,6,5],["37",2022,3,0],["37",2023,6,1],["37",2024,2,2],["37",2025,1,4],["38",2010,30,3],["38",2011,22,0],["38",2012,31,4],["38",2013,19,5],["38",2014,46,4],["38",2015,38,8],["38",2016,24,7],["38",2017,32,11],["38",2018,41,50],["38",2019,53,15],["38",2020,46,14],["38",2021,88,13],["38",2022,68,25],["38",2023,51,29],["38",2024,41,30],["38",2025,70,24],["39",2014,1,0],["39",2025,1,0],["41",2010,230,19],["41",2011,187,35],["41",2012,182,27],["41",2013,221,21],["41",2014,168,24],["41",2015,110,129],["41",2016,81,54],["41",2017,107,61],["41",2018,145,88],["41",2019,173,57],["41",2020,165,68],["41",2021,229,63],["41",2022,195,99],["41",2023,205,85],["41",2024,204,62],["41",2025,159,75],["42",2010,20,4],["42",2011,30,5],["42",2012,28,7],["42",2013,35,8],["42",2014,35,7],["42",2015,19,26],["42",2016,8,17],["42",2017,15,5],["42",2018,19,16],["42",2019,8,17],["42",2020,16,3],["42",2021,17,17],["42",2022,15,9],["42",2023,17,12],["42",2024,13,12],["42",2025,13,10],["43",2010,647,40],["43",2011,920,29],["43",2012,972,38],["43",2013,1090,123],["43",2014,1080,159],["43",2015,1087,270],["43",2016,1216,332],["43",2017,1214,374],["43",2018,1459,1540],["43",2019,1796,509],["43",2020,1667,441],["43",2021,2023,617],["43",2022,1849,669],["43",2023,1874,912],["43",2024,2073,1020],["43",2025,2298,1264],["45",2010,509,140],["45",2011,539,118],["45",2012,578,99],["45",2013,604,133],["45",2014,623,152],["45",2015,542,654],["45",2016,584,294],["45",2017,678,319],["45",2018,787,805],["45",2019,1000,407],["45",2020,852,327],["45",2021,1038,395],["45",2022,978,398],["45",2023,950,496],["45",2024,1078,600],["45",2025,1138,602],["46",2010,361,129],["46",2011,322,125],["46",2012,338,94],["46",2013,310,133],["46",2014,284,143],["46",2015,212,709],["46",2016,227,226],["46",2017,223,207],["46",2018,226,214],["46",2019,281,201],["46",2020,272,178],["46",2021,332,246],["46",2022,338,193],["46",2023,328,208],["46",2024,353,217],["46",2025,348,231],["47",2010,3116,844],["47",2011,3933,737],["47",2012,3451,750],["47",2013,3824,1191],["47",2014,3529,1361],["47",2015,3286,4565],["47",2016,3324,2193],["47",2017,3623,2367],["47",2018,3882,5485],["47",2019,4278,2424],["47",2020,4909,2137],["47",2021,5879,2879],["47",2022,4993,3127],["47",2023,4534,3468],["47",2024,4797,3679],["47",2025,5077,3771],["49",2010,490,76],["49",2011,556,69],["49",2012,647,110],["49",2013,728,136],["49",2014,721,188],["49",2015,618,501],["49",2016,689,289],["49",2017,886,377],["49",2018,1104,876],["49",2019,1587,483],["49",2020,1753,457],["49",2021,1825,684],["49",2022,2181,881],["49",2023,2669,1217],["49",2024,3022,1549],["49",2025,3741,1849],["50",2012,2,0],["50",2013,2,0],["50",2014,1,1],["50",2015,1,0],["50",2016,3,0],["50",2017,2,2],["50",2018,3,4],["50",2019,9,1],["50",2020,10,0],["50",2021,9,3],["50",2022,5,5],["50",2023,4,2],["50",2024,14,10],["50",2025,22,11],["51",2010,6,0],["51",2011,1,0],["51",2012,0,2],["51",2013,2,1],["51",2014,3,2],["51",2015,2,10],["51",2016,1,1],["51",2018,2,2],["51",2020,2,1],["51",2021,2,4],["51",2022,5,1],["51",2023,4,0],["51",2024,3,0],["51",2025,6,1],["52",2010,147,54],["52",2011,160,69],["52",2012,208,65],["52",2013,159,39],["52",2014,160,53],["52",2015,162,122],["52",2016,167,99],["52",2017,186,72],["52",2018,231,151],["52",2019,394,131],["52",2020,431,164],["52",2021,578,335],["52",2022,613,379],["52",2023,614,518],["52",2024,686,607],["52",2025,764,759],["53",2010,81,5],["53",2011,112,7],["53",2012,115,11],["53",2013,101,23],["53",2014,129,34],["53",2015,160,54],["53",2016,188,57],["53",2017,283,90],["53",2018,666,281],["53",2019,900,290],["53",2020,783,213],["53",2021,763,269],["53",2022,903,400],["53",2023,1014,582],["53",2024,1928,867],["53",2025,2228,1249],["55",2010,31,7],["55",2011,22,1],["55",2012,7,2],["55",2013,21,6],["55",2014,15,5],["55",2015,32,28],["55",2016,31,7],["55",2017,28,8],["55",2018,23,16],["55",2019,20,19],["55",2020,24,20],["55",2021,27,16],["55",2022,29,11],["55",2023,42,17],["55",2024,39,24],["55",2025,48,21],["56",2010,882,150],["56",2011,1050,199],["56",2012,1041,145],["56",2013,1266,308],["56",2014,1406,401],["56",2015,1406,1040],["56",2016,1494,648],["56",2017,1684,777],["56",2018,1886,1950],["56",2019,2437,968],["56",2020,3010,963],["56",2021,2944,1295],["56",2022,2301,1314],["56",2023,2348,1628],["56",2024,2485,1840],["56",2025,2781,1864],["58",2010,56,5],["58",2011,45,16],["58",2012,110,4],["58",2013,129,33],["58",2014,154,39],["58",2015,180,103],["58",2016,201,68],["58",2017,251,107],["58",2018,284,189],["58",2019,394,157],["58",2020,376,159],["58",2021,555,221],["58",2022,521,282],["58",2023,433,304],["58",2024,446,321],["58",2025,443,349],["59",2010,29,5],["59",2011,39,6],["59",2012,38,2],["59",2013,38,3],["59",2014,49,9],["59",2015,70,16],["59",2016,60,26],["59",2017,90,36],["59",2018,112,54],["59",2019,144,54],["59",2020,187,41],["59",2021,264,81],["59",2022,264,103],["59",2023,233,114],["59",2024,333,140],["59",2025,365,189],["60",2010,3,3],["60",2011,4,0],["60",2012,3,2],["60",2013,2,1],["60",2014,1,0],["60",2015,0,4],["60",2017,1,1],["60",2018,1,0],["60",2019,0,1],["60",2020,2,1],["60",2021,0,1],["60",2022,3,2],["60",2023,2,2],["60",2024,3,1],["60",2025,0,2],["61",2010,39,7],["61",2011,33,7],["61",2012,56,5],["61",2013,44,20],["61",2014,59,20],["61",2015,51,24],["61",2016,47,27],["61",2017,52,22],["61",2018,74,57],["61",2019,98,28],["61",2020,73,28],["61",2021,95,29],["61",2022,111,58],["61",2023,126,77],["61",2024,108,79],["61",2025,125,66],["62",2010,202,73],["62",2011,200,86],["62",2012,162,102],["62",2013,161,86],["62",2014,156,95],["62",2015,159,148],["62",2016,148,126],["62",2017,173,130],["62",2018,202,122],["62",2019,266,140],["62",2020,317,107],["62",2021,560,164],["62",2022,477,159],["62",2023,472,193],["62",2024,467,205],["62",2025,553,181],["63",2010,49,15],["63",2011,81,7],["63",2012,68,15],["63",2013,60,15],["63",2014,58,28],["63",2015,39,30],["63",2016,55,33],["63",2017,73,40],["63",2018,96,57],["63",2019,80,72],["63",2020,88,32],["63",2021,79,53],["63",2022,90,43],["63",2023,94,54],["63",2024,109,55],["63",2025,101,66],["64",2010,121,40],["64",2011,115,21],["64",2012,152,15],["64",2013,113,27],["64",2014,116,44],["64",2015,126,56],["64",2016,119,25],["64",2017,118,43],["64",2018,131,59],["64",2019,167,55],["64",2020,176,55],["64",2021,241,58],["64",2022,218,78],["64",2023,334,72],["64",2024,412,94],["64",2025,544,108],["65",2010,3,4],["65",2011,4,2],["65",2012,4,3],["65",2013,4,7],["65",2014,3,6],["65",2015,4,5],["65",2016,4,5],["65",2017,4,1],["65",2018,6,1],["65",2019,6,3],["65",2020,6,1],["65",2021,2,7],["65",2022,5,3],["65",2023,4,8],["65",2024,1,9],["65",2025,3,5],["66",2010,65,13],["66",2011,62,17],["66",2012,63,23],["66",2013,57,10],["66",2014,64,20],["66",2015,86,80],["66",2016,72,43],["66",2017,105,31],["66",2018,105,42],["66",2019,122,33],["66",2020,93,39],["66",2021,139,57],["66",2022,123,46],["66",2023,121,47],["66",2024,169,45],["66",2025,165,54],["68",2010,136,15],["68",2011,204,6],["68",2012,180,21],["68",2013,193,38],["68",2014,207,29],["68",2015,217,75],["68",2016,222,47],["68",2017,210,52],["68",2018,205,47],["68",2019,221,57],["68",2020,220,55],["68",2021,374,80],["68",2022,310,66],["68",2023,381,74],["68",2024,387,96],["68",2025,419,126],["69",2010,128,22],["69",2011,135,16],["69",2012,143,24],["69",2013,138,38],["69",2014,132,44],["69",2015,185,80],["69",2016,285,92],["69",2017,282,86],["69",2018,229,107],["69",2019,227,40],["69",2020,210,28],["69",2021,240,53],["69",2022,265,62],["69",2023,256,65],["69",2024,278,79],["69",2025,323,74],["70",2010,114,29],["70",2011,109,35],["70",2012,72,46],["70",2013,83,43],["70",2014,111,45],["70",2015,101,101],["70",2016,101,60],["70",2017,122,70],["70",2018,114,74],["70",2019,185,78],["70",2020,167,64],["70",2021,223,62],["70",2022,210,83],["70",2023,198,81],["70",2024,255,86],["70",2025,329,118],["71",2010,95,37],["71",2011,103,30],["71",2012,106,34],["71",2013,90,43],["71",2014,124,48],["71",2015,99,63],["71",2016,116,62],["71",2017,129,68],["71",2018,132,82],["71",2019,182,55],["71",2020,184,45],["71",2021,226,57],["71",2022,222,71],["71",2023,224,83],["71",2024,282,104],["71",2025,251,120],["72",2010,16,3],["72",2011,11,1],["72",2012,8,6],["72",2013,13,4],["72",2014,9,4],["72",2015,6,8],["72",2016,15,5],["72",2017,8,5],["72",2018,17,5],["72",2019,17,11],["72",2020,15,6],["72",2021,28,4],["72",2022,22,10],["72",2023,22,7],["72",2024,20,8],["72",2025,33,15],["73",2010,220,13],["73",2011,231,18],["73",2012,330,20],["73",2013,404,79],["73",2014,389,95],["73",2015,575,207],["73",2016,808,238],["73",2017,1148,375],["73",2018,1270,760],["73",2019,1523,570],["73",2020,1657,558],["73",2021,2027,799],["73",2022,2043,921],["73",2023,2192,1300],["73",2024,2132,1386],["73",2025,2616,1490],["74",2010,133,20],["74",2011,146,22],["74",2012,168,22],["74",2013,167,26],["74",2014,172,40],["74",2015,193,134],["74",2016,213,72],["74",2017,187,99],["74",2018,261,190],["74",2019,329,88],["74",2020,313,119],["74",2021,388,141],["74",2022,403,169],["74",2023,374,208],["74",2024,418,196],["74",2025,436,246],["75",2010,9,0],["75",2011,12,1],["75",2012,6,3],["75",2013,8,1],["75",2014,8,2],["75",2015,10,4],["75",2016,18,5],["75",2017,22,2],["75",2018,16,3],["75",2019,37,4],["75",2020,30,5],["75",2021,41,3],["75",2022,58,13],["75",2023,85,10],["75",2024,101,16],["75",2025,97,23],["77",2010,89,20],["77",2011,98,24],["77",2012,86,21],["77",2013,104,24],["77",2014,115,35],["77",2015,116,72],["77",2016,109,62],["77",2017,129,63],["77",2018,110,108],["77",2019,150,82],["77",2020,113,68],["77",2021,134,67],["77",2022,179,66],["77",2023,188,75],["77",2024,200,109],["77",2025,300,116],["78",2010,16,5],["78",2011,14,3],["78",2012,26,6],["78",2013,9,7],["78",2014,14,9],["78",2015,11,44],["78",2016,5,10],["78",2017,9,8],["78",2018,9,12],["78",2019,4,11],["78",2020,9,4],["78",2021,21,4],["78",2022,21,9],["78",2023,16,15],["78",2024,23,12],["78",2025,17,8],["79",2010,50,11],["79",2011,82,16],["79",2012,76,10],["79",2013,68,17],["79",2014,56,21],["79",2015,65,73],["79",2016,78,42],["79",2017,104,48],["79",2018,101,79],["79",2019,120,61],["79",2020,92,53],["79",2021,126,69],["79",2022,175,65],["79",2023,174,98],["79",2024,158,103],["79",2025,186,83],["80",2010,20,6],["80",2011,26,3],["80",2012,28,6],["80",2013,24,3],["80",2014,22,7],["80",2015,51,21],["80",2016,20,14],["80",2017,18,13],["80",2018,22,18],["80",2019,42,13],["80",2020,28,13],["80",2021,36,20],["80",2022,46,16],["80",2023,36,11],["80",2024,34,21],["80",2025,39,22],["81",2010,171,6],["81",2011,202,12],["81",2012,231,13],["81",2013,247,22],["81",2014,230,26],["81",2015,252,90],["81",2016,235,60],["81",2017,222,69],["81",2018,277,186],["81",2019,250,86],["81",2020,241,72],["81",2021,355,88],["81",2022,286,109],["81",2023,287,117],["81",2024,344,153],["81",2025,366,152],["82",2010,691,114],["82",2011,714,121],["82",2012,775,129],["82",2013,870,221],["82",2014,944,267],["82",2015,932,550],["82",2016,1072,453],["82",2017,1281,500],["82",2018,1648,966],["82",2019,2160,739],["82",2020,2114,756],["82",2021,3010,1150],["82",2022,3237,1311],["82",2023,3186,1640],["82",2024,3444,1791],["82",2025,3955,2076],["84",2010,3,0],["84",2011,1,0],["84",2012,1,0],["84",2013,1,1],["84",2014,2,0],["84",2015,2,1],["84",2017,1,3],["84",2018,0,1],["84",2019,3,1],["84",2020,2,1],["84",2021,1,0],["84",2022,1,2],["84",2023,2,1],["84",2024,0,1],["84",2025,1,0],["85",2010,340,52],["85",2011,411,48],["85",2012,509,55],["85",2013,667,114],["85",2014,648,163],["85",2015,748,276],["85",2016,888,297],["85",2017,1074,399],["85",2018,1447,756],["85",2019,1687,650],["85",2020,1653,601],["85",2021,1964,831],["85",2022,2142,996],["85",2023,2062,1403],["85",2024,2319,1417],["85",2025,2361,1499],["86",2010,171,51],["86",2011,192,49],["86",2012,220,51],["86",2013,243,54],["86",2014,270,55],["86",2015,280,109],["86",2016,351,85],["86",2017,405,95],["86",2018,531,125],["86",2019,569,135],["86",2020,600,129],["86",2021,912,165],["86",2022,1030,210],["86",2023,1220,210],["86",2024,1380,284],["86",2025,1657,313],["87",2010,27,2],["87",2011,33,7],["87",2012,42,7],["87",2013,59,12],["87",2014,91,9],["87",2015,126,41],["87",2016,137,34],["87",2017,168,53],["87",2018,234,103],["87",2019,437,92],["87",2020,446,120],["87",2021,577,149],["87",2022,493,189],["87",2023,690,325],["87",2024,747,400],["87",2025,750,472],["88",2010,8,8],["88",2011,10,22],["88",2012,8,4],["88",2013,6,9],["88",2014,3,2],["88",2015,11,189],["88",2016,7,6],["88",2017,5,5],["88",2018,2,14],["88",2019,6,10],["88",2020,9,5],["88",2021,5,6],["88",2022,9,7],["88",2023,8,5],["88",2024,17,6],["88",2025,17,9],["90",2010,54,6],["90",2011,78,7],["90",2012,132,12],["90",2013,147,19],["90",2014,132,32],["90",2015,136,49],["90",2016,119,43],["90",2017,97,40],["90",2018,171,151],["90",2019,171,59],["90",2020,101,60],["90",2021,176,66],["90",2022,238,55],["90",2023,252,93],["90",2024,237,112],["90",2025,257,152],["91",2010,3,1],["91",2011,4,0],["91",2012,1,0],["91",2013,3,0],["91",2014,3,1],["91",2015,4,4],["91",2016,0,1],["91",2017,5,1],["91",2018,3,6],["91",2020,0,1],["91",2021,2,1],["91",2022,0,3],["91",2023,2,1],["91",2024,0,1],["91",2025,3,1],["92",2010,0,1],["92",2012,0,1],["92",2013,0,1],["92",2015,0,7],["92",2018,0,1],["92",2019,1,1],["92",2020,1,1],["92",2022,1,0],["92",2023,1,1],["92",2024,0,3],["92",2025,5,0],["93",2010,70,11],["93",2011,83,12],["93",2012,70,16],["93",2013,93,18],["93",2014,130,22],["93",2015,138,95],["93",2016,178,42],["93",2017,215,78],["93",2018,131,137],["93",2019,179,131],["93",2020,63,73],["93",2021,108,84],["93",2022,139,86],["93",2023,145,64],["93",2024,179,70],["93",2025,194,75],["94",2010,224,106],["94",2011,128,15],["94",2012,916,813],["94",2013,150,31],["94",2014,212,115],["94",2015,101,327],["94",2016,966,855],["94",2017,123,21],["94",2018,258,106],["94",2019,96,24],["94",2020,1062,32],["94",2021,114,994],["94",2022,235,134],["94",2023,177,34],["94",2024,793,667],["94",2025,157,24],["95",2010,256,34],["95",2011,257,36],["95",2012,269,34],["95",2013,296,76],["95",2014,315,109],["95",2015,303,160],["95",2016,331,150],["95",2017,392,197],["95",2018,478,453],["95",2019,551,238],["95",2020,508,246],["95",2021,612,307],["95",2022,581,343],["95",2023,512,383],["95",2024,532,370],["95",2025,590,447],["96",2010,855,38],["96",2011,928,45],["96",2012,1070,58],["96",2013,1162,146],["96",2014,1242,233],["96",2015,1235,355],["96",2016,1323,379],["96",2017,1467,440],["96",2018,1748,1708],["96",2019,2150,525],["96",2020,1553,419],["96",2021,1832,616],["96",2022,1861,741],["96",2023,1811,1048],["96",2024,1860,1119],["96",2025,2242,1382],["97",2010,7,2],["97",2011,13,0],["97",2012,10,0],["97",2013,13,0],["97",2014,17,0],["97",2015,104,3],["97",2016,173,19],["97",2017,236,42],["97",2018,258,56],["97",2019,356,70],["97",2020,348,63],["97",2021,474,122],["97",2022,413,139],["97",2023,422,211],["97",2024,482,235],["97",2025,514,288],["99",2019,1,0]],"ano":[[2010,11852,2355,9497,5008,66],[2011,13460,2228,11232,6615,168],[2012,14596,3063,11533,7325,296],[2013,15324,3567,11757,9209,1470],[2014,15477,4482,10995,9487,2046],[2015,15488,12399,3089,11048,2656],[2016,17719,8148,9571,12243,3767],[2017,19241,8489,10752,14207,4705],[2018,22720,19738,2982,17290,15593],[2019,27916,10533,17383,21852,6411],[2020,29135,9675,19460,22254,6190],[2021,34053,14327,19726,26008,9270],[2022,32974,15110,17864,24865,10947],[2023,33390,18837,14553,24659,14782],[2024,37612,21702,15910,27121,16674],[2025,41575,23647,17928,30678,19109]],"motivos":{"grupos":["De ofício pela Receita","Incorporação, fusão ou cisão","Outros motivos","Pedido da empresa"],"linhas":[[2010,0,63,3,2289],[2011,8,99,18,2103],[2012,2,95,30,2936],[2013,7,87,30,3443],[2014,4,47,21,4410],[2015,6964,34,31,5370],[2016,10,57,63,8018],[2017,13,59,103,8314],[2018,10361,51,99,9227],[2019,4,54,150,10325],[2020,14,62,202,9397],[2021,76,67,393,13791],[2022,3,60,312,14735],[2023,0,90,307,18440],[2024,1,70,356,21275],[2025,1,75,403,23168]]},"coorte":[[2010,11852,97.1,91.6,85.5,26.7],[2011,13460,97.8,90.7,84.0,26.6],[2012,14596,91.0,82.9,75.0,26.4],[2013,15324,92.8,82.7,60.6,27.4],[2014,15477,91.0,79.3,58.3,29.1],[2015,15488,90.8,78.6,70.4,32.7],[2016,17719,84.9,73.2,66.1,32.9],[2017,19241,87.8,75.6,68.2,36.1],[2018,22720,87.2,75.5,67.2,37.9],[2019,27916,88.4,76.1,66.0,39.7],[2020,29135,84.9,70.9,60.3,39.2],[2021,34053,86.4,70.0,null,43.6],[2022,32974,83.5,67.1,null,47.9],[2023,33390,82.1,null,null,59.2],[2024,37612,78.9,null,null,55.0],[2025,41575,null,null,null,74.6]],"secao_sob":[["L","Atividades imobiliárias",1330,90.5,5.5],["K","Atividades financeiras, de seguros e serviços relacionados",1540,86.1,2.7],["A","Agricultura, pecuária, produção florestal, pesca e aqüicultura",625,81.4,41.6],["Q","Saúde humana e serviços sociais",5860,79.9,35.8],["F","Construção",9776,79.1,83.8],["R","Artes, cultura, esporte e recreação",1485,75.7,73.1],["T","Serviços domésticos",1849,75.3,99.9],["C","Indústrias de transformação",9449,72.6,91.8],["G","Comércio; reparação de veículos automotores e motocicletas",30045,71.8,75.1],["M","Atividades profissionais, científicas e técnicas",13511,70.7,65.7],["N","Atividades administrativas e serviços complementares",15116,70.1,73.2],["S","Outras atividades de serviços",13639,69.8,82.2],["J","Informação e comunicação",5813,69.2,61.5],["I","Alojamento e alimentação",12701,69.2,85.7],["H","Transporte, armazenagem e correio",14759,68.2,93.7],["P","Educação",8893,64.1,86.6]],"mei":[["MEI (é ou já foi)",112269,76.5,77118,68.7,36.0],["Não MEI",34529,23.5,27880,80.7,62.1]],"etl":[["Estabelecimentos0.zip",2213.9,31592502,248691,1609],["Estabelecimentos1.zip",326.2,4753435,36890,180],["Estabelecimentos2.zip",320.6,4753435,38089,263],["Estabelecimentos3.zip",352.1,4753435,36838,56],["Estabelecimentos4.zip",324.3,4753435,37163,58],["Estabelecimentos5.zip",322.2,4753435,38339,47],["Estabelecimentos6.zip",351.0,4753435,37020,42],["Estabelecimentos7.zip",321.8,4753435,36867,45],["Estabelecimentos8.zip",334.9,4753435,37627,46],["Estabelecimentos9.zip",341.3,4753435,37473,60],["Simples.zip",299.2,51328896,428919,1508]]}</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ANOS = []; for (var a = D.anos[0]; a <= D.anos[1]; a++) ANOS.push(a);
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined || isNaN(v)) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function sinal(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v)); }
+  function pct(v) { return v === null || v === undefined ? "sem dado" : num(v, 1) + "%"; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas(), e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas(), e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas()); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.medida || b.dataset.visao);
+      });
+    });
+  }
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+
+  // ---------- filtros: setor e período ----------
+  var fSetor = document.getElementById("f-setor"), fAno = document.getElementById("f-ano");
+  var PADRAO_ANO = D.recente + "-" + D.anos[1];
+  Object.keys(D.secoes).forEach(function (s) {
+    var o = el("option", null, s + " · " + D.secoes[s]); o.value = s; fSetor.appendChild(o);
+  });
+  [[PADRAO_ANO, "Últimos 5 anos (" + D.recente + " a " + D.anos[1] + ")"], [D.anos[0] + "-" + D.anos[1], "Todo o período (" + D.anos[0] + " a " + D.anos[1] + ")"]]
+    .concat(ANOS.slice().reverse().map(function (a) { return [a + "-" + a, String(a)]; }))
+    .forEach(function (p) { var o = el("option", null, p[1]); o.value = p[0]; fAno.appendChild(o); });
+  fAno.value = PADRAO_ANO;
+  function faixa() { var p = fAno.value.split("-"); return [+p[0], +p[1]]; }
+  function nomeSetor() { return fSetor.value ? D.secoes[fSetor.value] : "todos os setores"; }
+  function textoFaixa() { var f = faixa(); return f[0] === f[1] ? String(f[0]) : f[0] + " a " + f[1]; }
+
+  // agrega as linhas [divisão, ano, aberturas, baixas] conforme o filtro
+  function porAno() {
+    var m = {}; ANOS.forEach(function (a) { m[a] = { ano: a, ab: 0, fe: 0 }; });
+    D.da.forEach(function (r) {
+      if (fSetor.value && D.divisoes[r[0]][1] !== fSetor.value) return;
+      m[r[1]].ab += r[2]; m[r[1]].fe += r[3];
+    });
+    return ANOS.map(function (a) { var x = m[a]; x.saldo = x.ab - x.fe; return x; });
+  }
+  function porDivisao() {
+    var f = faixa(), m = {};
+    D.da.forEach(function (r) {
+      var d = D.divisoes[r[0]];
+      if (fSetor.value && d[1] !== fSetor.value) return;
+      if (r[1] < f[0] || r[1] > f[1]) return;
+      var x = m[r[0]] || (m[r[0]] = { cod: r[0], nome: d[0], secao: d[1], ab: 0, fe: 0 });
+      x.ab += r[2]; x.fe += r[3];
+    });
+    return Object.keys(m).map(function (k) {
+      var x = m[k]; x.saldo = x.ab - x.fe; x.razao = x.ab >= 30 ? Math.round(1000 * x.fe / x.ab) / 10 : null; return x;
+    });
+  }
+
+  // ---------- 1. livro de entradas e baixas ----------
+  var visaoLivro = "saldo";
+  var CORES_MOTIVO = { "Pedido da empresa": "var(--tinta)", "De ofício pela Receita": "var(--abaixo)", "Incorporação, fusão ou cisão": "var(--marca-texto)", "Outros motivos": "#C5CBC0" };
+  var grade = document.getElementById("graf-livro"), eixoL = document.getElementById("eixo-livro");
+  function desenharLivro() {
+    var dados = porAno(), f = faixa();
+    var motivo = visaoLivro === "motivo";
+    var max = Math.max.apply(null, dados.map(function (d) { return Math.max(d.ab, d.fe); })) || 1;
+    var primeira = !grade.children.length;
+    grade.textContent = ""; eixoL.textContent = "";
+    var cheias = [];
+    var linhasMot = {}; D.motivos.linhas.forEach(function (l) { linhasMot[l[0]] = l; });
+    dados.forEach(function (d) {
+      var li = el("li", "ano-col" + (d.ano < f[0] || d.ano > f[1] ? " fora" : "")); li.tabIndex = 0;
+      var cima = el("div", "meia cima"), zero = el("div", "eixo-zero"), baixo = el("div", "meia baixo");
+      var sAb = el("span"); sAb.style.transform = "scaleY(" + (d.ab / max) + ")"; cima.appendChild(sAb); cheias.push(sAb);
+      if (motivo && !fSetor.value && linhasMot[d.ano]) {
+        var pilha = el("div", "motivos-pilha"); pilha.style.height = (100 * d.fe / max) + "%";
+        D.motivos.grupos.forEach(function (g, i) {
+          var v = linhasMot[d.ano][i + 1]; if (!v) return;
+          var b = el("b"); b.style.height = (100 * v / d.fe) + "%"; b.style.background = CORES_MOTIVO[g] || "#C5CBC0"; pilha.appendChild(b);
+        });
+        baixo.appendChild(pilha);
+      } else {
+        var sFe = el("span"); sFe.style.transform = "scaleY(" + (d.fe / max) + ")"; baixo.appendChild(sFe); cheias.push(sFe);
+      }
+      if (!motivo) {
+        var m = el("i", "saldo-marca");
+        var alturaCima = 9.5, alturaBaixo = 7; // rem, iguais ao CSS
+        var y = d.saldo >= 0 ? alturaCima * (1 - d.saldo / max) : alturaCima + alturaBaixo * (-d.saldo / max);
+        m.style.top = "calc(" + y + "rem - 0.275rem)"; li.style.position = "relative"; li.appendChild(m);
+      }
+      li.appendChild(cima); li.appendChild(zero); li.appendChild(baixo);
+      li.appendChild(el("span", "so-leitor", d.ano + ": " + num(d.ab) + " aberturas, " + num(d.fe) + " baixas, saldo " + sinal(d.saldo)));
+      ligarDica(li, function () {
+        var l = [String(d.ano), num(d.ab) + " aberturas", num(d.fe) + " baixas", "Saldo: " + sinal(d.saldo)];
+        if (motivo && !fSetor.value && linhasMot[d.ano]) D.motivos.grupos.forEach(function (g, i) { l.push(g + ": " + num(linhasMot[d.ano][i + 1])); });
+        return l;
+      });
+      grade.appendChild(li);
+      eixoL.appendChild(el("li", null, "'" + String(d.ano).slice(2)));
+    });
+    if (primeira) crescer(cheias, "y");
+    var tot = dados.reduce(function (s, d) { return [s[0] + d.ab, s[1] + d.fe]; }, [0, 0]);
+    document.getElementById("livro-titulo").textContent = (motivo && fSetor.value
+      ? "O motivo da baixa só existe para a cidade toda: limpe o setor para ver. "
+      : "") + "Aberturas sobem, baixas descem · " + nomeSetor() + " · " + D.anos[0] + " a " + D.anos[1] + ": " + num(tot[0]) + " aberturas e " + num(tot[1]) + " baixas";
+    var leg = [{ cor: "var(--cobalto)", texto: "aberturas" }];
+    if (motivo && !fSetor.value) D.motivos.grupos.forEach(function (g) { leg.push({ cor: CORES_MOTIVO[g], texto: "baixa: " + g.toLowerCase() }); });
+    else { leg.push({ cor: "var(--abaixo)", texto: "baixas" }); leg.push({ classe: "saldo-legenda", texto: "saldo do ano" }); }
+    if (f[0] !== D.anos[0] || f[1] !== D.anos[1]) leg.push({ cor: "rgba(43,69,216,0.28)", texto: "fora do período escolhido" });
+    legenda(document.getElementById("livro-legenda"), leg);
+    desenharTabAno(dados);
+  }
+  alternar(document.getElementById("visao-livro"), function (v) { visaoLivro = v; desenharLivro(); });
+
+  // ---------- 2. ranking de atividades ----------
+  var MEDIDAS = {
+    saldo: { titulo: "Saldo (aberturas menos baixas)", fmt: sinal },
+    ab: { titulo: "Aberturas", fmt: num },
+    fe: { titulo: "Baixas", fmt: num },
+    razao: { titulo: "Baixas para cada 100 aberturas (atividades com 30 aberturas ou mais; menor no topo)", fmt: function (v) { return num(v, 1); } }
+  };
+  var medida = "saldo";
+  var listaRank = document.getElementById("graf-rank");
+  function desenharRank() {
+    var todos = porDivisao(), m = MEDIDAS[medida];
+    var lista = todos.filter(function (x) { return x[medida] !== null; });
+    lista.sort(function (a, b) { return medida === "razao" ? a.razao - b.razao : b[medida] - a[medida]; });
+    var mostrar = lista.length > 15 ? (medida === "saldo" ? lista.slice(0, 10).concat(lista.slice(-5)) : lista.slice(0, 15)) : lista;
+    var centro = medida === "saldo" && mostrar.some(function (x) { return x.saldo < 0; });
+    var max = Math.max.apply(null, mostrar.map(function (x) { return Math.abs(x[medida]); })) || 1;
+    document.getElementById("rank-titulo").textContent = m.titulo + " · " + nomeSetor() + " · " + textoFaixa() +
+      (lista.length > mostrar.length ? (medida === "saldo" ? " · as 10 maiores e as 5 menores de " : " · as 15 primeiras de ") + lista.length + " atividades" : " · " + lista.length + " atividades");
+    var chave = medida + fSetor.value + fAno.value;
+    var primeira = listaRank.dataset.chave !== chave; listaRank.dataset.chave = chave;
+    listaRank.textContent = "";
+    var cheias = [];
+    if (!mostrar.length) { listaRank.appendChild(el("li", "vazio", "Nenhuma atividade com dados neste filtro. Escolha outro setor ou período.")); }
+    mostrar.forEach(function (x, i) {
+      var li = el("li"), linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.appendChild(el("span", "barra-nome", x.nome));
+      var trilho = el("span", "barra-trilho" + (centro ? " zero" : ""));
+      var cheia = el("span", "barra-cheia" + (x[medida] < 0 ? " neg" : "") + (i === 0 ? " marcada" : ""));
+      var esc = Math.max(Math.abs(x[medida]) / max, 0.004);
+      if (centro) {
+        cheia.style.width = "50%";
+        if (x[medida] >= 0) { cheia.style.left = "50%"; cheia.style.transformOrigin = "left"; }
+        else { cheia.style.left = "0"; cheia.style.transformOrigin = "right"; }
+      }
+      cheia.style.transform = "scaleX(" + esc + ")";
+      trilho.appendChild(cheia); linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", m.fmt(x[medida])));
+      linha.appendChild(el("span", "so-leitor", ". " + num(x.ab) + " aberturas, " + num(x.fe) + " baixas"));
+      ligarDica(linha, function () { return [x.nome, "Setor " + x.secao + " · " + D.secoes[x.secao], num(x.ab) + " aberturas · " + num(x.fe) + " baixas", "Saldo " + sinal(x.saldo) + (x.razao !== null ? " · " + num(x.razao, 1) + " baixas por 100 aberturas" : "")]; });
+      li.appendChild(linha); listaRank.appendChild(li); cheias.push(cheia);
+    });
+    if (primeira) crescer(cheias, "x");
+    var leg = medida === "saldo"
+      ? [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "abriu mais do que fechou" }, { cor: "var(--abaixo)", texto: "fechou mais do que abriu" }]
+      : [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "demais atividades" }];
+    legenda(document.getElementById("rank-legenda"), leg);
+    desenharTabRank(todos);
+  }
+  alternar(document.getElementById("medida-rank"), function (v) { medida = v; desenharRank(); });
+
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, estado, redesenhar) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = th.dataset.tipo === "texto"; }
+        redesenhar();
+      });
+    });
+  }
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      if (x === null) return 1; if (y === null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+    });
+  }
+  function celula(tr, texto, classe) { var td = el("td", classe, texto); tr.appendChild(td); return td; }
+
+  var tabAno = document.getElementById("tab-ano"), ordAno = { campo: "ano", asc: false }, ultimoAno = [];
+  function desenharTabAno(dados) {
+    if (dados) ultimoAno = dados;
+    var corpo = tabAno.tBodies[0]; corpo.textContent = "";
+    ordenar(ultimoAno, ordAno).forEach(function (d) {
+      var tr = el("tr"); celula(tr, String(d.ano), "num"); celula(tr, num(d.ab), "num"); celula(tr, num(d.fe), "num"); celula(tr, sinal(d.saldo), "num"); corpo.appendChild(tr);
+    });
+    marcarOrdem(tabAno, ordAno);
+  }
+  tabelaOrdenavel(tabAno, ordAno, function () { desenharTabAno(); });
+
+  var tabRank = document.getElementById("tab-rank"), ordRank = { campo: "saldo", asc: false }, ultimoRank = [];
+  var busca = document.getElementById("busca-ativ");
+  function semAcento(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function desenharTabRank(dados) {
+    if (dados) ultimoRank = dados;
+    var termo = semAcento(busca.value.trim());
+    var lista = ultimoRank.filter(function (x) { return !termo || semAcento(x.nome).indexOf(termo) >= 0; });
+    var corpo = tabRank.tBodies[0]; corpo.textContent = "";
+    if (!lista.length) { var tr0 = el("tr"), td0 = el("td", "vazio", termo ? "Nenhuma atividade com esse nome neste filtro. Apague a busca ou troque o setor." : "Sem dados neste filtro."); td0.colSpan = 5; tr0.appendChild(td0); corpo.appendChild(tr0); }
+    ordenar(lista, ordRank).forEach(function (x) {
+      var tr = el("tr"); celula(tr, x.nome, "nome"); celula(tr, num(x.ab), "num"); celula(tr, num(x.fe), "num"); celula(tr, sinal(x.saldo), "num");
+      celula(tr, x.razao === null ? "poucas aberturas" : num(x.razao, 1), "num"); corpo.appendChild(tr);
+    });
+    marcarOrdem(tabRank, ordRank);
+  }
+  busca.addEventListener("input", function () { desenharTabRank(); });
+  tabelaOrdenavel(tabRank, ordRank, function () { desenharTabRank(); });
+
+  // ---------- 3. sobrevivência ----------
+  function desenharCoorte() {
+    var alvo = document.getElementById("graf-coorte");
+    // linhas: [coorte, abertos, 1 ano, 3 anos, 5 anos, ativos hoje]
+    var linhas = D.coorte.filter(function (c) { return c[2] !== null; });
+    var series = [[2, "1 ano", "#8FA0F0"], [3, "3 anos", "var(--cobalto)"], [4, "5 anos", "var(--tinta)"]];
+    var W = 640, H = 260, m = { e: 34, d: 12, t: 12, b: 26 };
+    var x0 = linhas[0][0], x1 = linhas[linhas.length - 1][0];
+    function X(a) { return m.e + (W - m.e - m.d) * (a - x0) / Math.max(1, x1 - x0); }
+    function Y(v) { return m.t + (H - m.t - m.b) * (1 - v / 100); }
+    var ns = "http://www.w3.org/2000/svg";
+    function s(tag, at) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, class: "linha-svg", role: "img", "aria-label": "Linhas de sobrevivência por ano de abertura; os valores estão também na dica de cada ponto" });
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      svg.appendChild(s("line", { x1: m.e, x2: W - m.d, y1: Y(v), y2: Y(v), class: "grade" }));
+      var t = s("text", { x: m.e - 6, y: Y(v) + 4, "text-anchor": "end", class: "rot" }); t.textContent = v + "%"; svg.appendChild(t);
+    });
+    linhas.forEach(function (l) {
+      if (l[0] % 2 && linhas.length > 9) return;
+      var t = s("text", { x: X(l[0]), y: H - 6, "text-anchor": "middle", class: "rot" }); t.textContent = l[0]; svg.appendChild(t);
+    });
+    series.forEach(function (se) {
+      var pts = linhas.filter(function (l) { return l[se[0]] !== null; });
+      svg.appendChild(s("path", { d: pts.map(function (l, i) { return (i ? "L" : "M") + X(l[0]).toFixed(1) + " " + Y(l[se[0]]).toFixed(1); }).join(""), class: "serie", stroke: se[2] }));
+      pts.forEach(function (l) {
+        var alvoP = s("circle", { cx: X(l[0]), cy: Y(l[se[0]]), r: 11, class: "alvo", tabindex: "0", "aria-label": "Abertos em " + l[0] + ", " + pct(l[se[0]]) + " sem baixa depois de " + se[1] });
+        svg.appendChild(alvoP);
+        svg.appendChild(s("circle", { cx: X(l[0]), cy: Y(l[se[0]]), r: 4, fill: se[2] }));
+        ligarDica(alvoP, function () { return ["Abertos em " + l[0] + " (" + num(l[1]) + ")", "Sem baixa depois de 1 ano: " + pct(l[2]), "Depois de 3 anos: " + pct(l[3]), "Depois de 5 anos: " + pct(l[4]), "Ativos hoje: " + pct(l[5])]; });
+      });
+    });
+    alvo.appendChild(svg);
+    legenda(document.getElementById("coorte-legenda"), series.map(function (se) { return { cor: se[2], texto: "sem baixa depois de " + se[1] }; }));
+  }
+  function desenharSecoes() {
+    // [secao, nome, abertos, % 3 anos, % mei]
+    var ul = document.getElementById("graf-secao");
+    var media = D.coorte.filter(function (c) { return c[0] >= 0; });
+    D.secao_sob.forEach(function (x) {
+      var li = el("li"), linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.appendChild(el("span", "barra-nome", x[1]));
+      var trilho = el("span", "barra-trilho"), cheia = el("span", "barra-cheia");
+      cheia.style.transform = "scaleX(" + x[3] / 100 + ")"; trilho.appendChild(cheia); linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", pct(x[3])));
+      linha.appendChild(el("span", "so-leitor", ". " + num(x[2]) + " abertos"));
+      ligarDica(linha, function () { return [x[1], num(x[2]) + " abertos", "Sem baixa após 3 anos: " + pct(x[3]), "MEI: " + pct(x[4]) + " dos abertos"]; });
+      li.appendChild(linha); ul.appendChild(li);
+    });
+  }
+  function desenharMei() {
+    var ul = document.getElementById("graf-mei");
+    D.mei.forEach(function (x) { // [grupo, abertos, % aberturas, sem baixa, % 3 anos, % ativos]
+      var li = el("li");
+      li.appendChild(el("span", null, x[0]));
+      var t = el("span", "trilho"), f = el("span"); f.style.width = x[4] + "%"; if (x[0] === "Não MEI") f.className = "abaixo";
+      t.appendChild(f); t.setAttribute("aria-hidden", "true"); li.appendChild(t);
+      li.appendChild(el("b", null, pct(x[4])));
+      li.appendChild(el("span", "so-leitor", " sem baixa após 3 anos, de " + num(x[1]) + " abertos"));
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- filtros ligados ----------
+  var resumo = document.getElementById("f-resumo"), limpar = document.getElementById("f-limpar");
+  function aplicar() {
+    var lista = porDivisao(), tot = lista.reduce(function (s, x) { return [s[0] + x.ab, s[1] + x.fe]; }, [0, 0]);
+    resumo.textContent = "";
+    resumo.appendChild(document.createTextNode("Mostrando " + nomeSetor() + " em " + textoFaixa() + ": "));
+    resumo.appendChild(el("strong", null, num(tot[0]) + " aberturas, " + num(tot[1]) + " baixas, saldo " + sinal(tot[0] - tot[1])));
+    resumo.appendChild(document.createTextNode("."));
+    limpar.hidden = !fSetor.value && fAno.value === PADRAO_ANO;
+    desenharLivro(); desenharRank();
+  }
+  fSetor.addEventListener("change", aplicar);
+  fAno.addEventListener("change", aplicar);
+  limpar.addEventListener("click", function () { fSetor.value = ""; fAno.value = PADRAO_ANO; aplicar(); fSetor.focus(); });
+
+  aplicar(); desenharCoorte(); desenharSecoes(); desenharMei();
+})();
+</script>
+</body>
+</html>

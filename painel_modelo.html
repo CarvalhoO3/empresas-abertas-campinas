@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empresas abertas e fechadas em Campinas | Luan Carvalho</title>
+<meta name="description" content="Aberturas e baixas de estabelecimentos em Campinas por atividade, de $periodo, a partir dos dados abertos do CNPJ da Receita Federal: saldo, ranking e sobrevivência.">
+<meta name="theme-color" content="#ECEEE9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='16' width='6' height='12' fill='%2318202D'/%3E%3Crect x='13' y='9' width='6' height='19' fill='%23F2C230'/%3E%3Crect x='22' y='4' width='6' height='24' fill='%2318202D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Mesma família visual do portfólio (carvalhoo3.github.io): papel frio, tinta grafite,
+   cobalto para ação e marca-texto amarelo só no dado que importa.
+   Detalhe próprio deste painel: o livro de entradas e baixas (aberturas sobem, baixas descem). */
+:root {
+  --papel: #ECEEE9;
+  --papel-2: #E1E5DE;
+  --folha: #F7F8F5;
+  --tinta: #18202D;
+  --grafite: #475163;
+  --linha: rgba(24, 32, 45, 0.16);
+  --linha-forte: rgba(24, 32, 45, 0.32);
+  --cobalto: #2B45D8;
+  --cobalto-escuro: #1F34AE;
+  --marca-texto: #F2C230;
+  --abaixo: #7D8696;
+
+  --fonte: "Schibsted Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --texto: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --pequeno: 0.875rem;
+  --mini: 0.8125rem;
+  --titulo: clamp(1.75rem, 1.3rem + 2vw, 2.75rem);
+  --display: clamp(2.25rem, 1.4rem + 3.6vw, 4.25rem);
+  --numero: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+
+  --margem: clamp(1rem, 0.5rem + 2.6vw, 3rem);
+  --largura: 78rem;
+  --espaco-secao: clamp(3.5rem, 2.5rem + 4vw, 6.5rem);
+  --raio: 6px;
+
+  --saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 180ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
+body {
+  margin: 0; background: var(--papel); color: var(--tinta);
+  font-family: var(--fonte); font-size: var(--texto); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* números tabulares só onde os valores se alinham (nesta fonte a pontuação também fica larga) */
+td.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--marca-texto); color: var(--tinta); }
+a { color: var(--cobalto); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { color: var(--cobalto-escuro); text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--cobalto); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.08; font-weight: 750; letter-spacing: -0.025em; text-wrap: balance; }
+p { margin: 0 0 1em; max-width: 64ch; text-wrap: pretty; }
+.pular { position: absolute; left: 1rem; top: -4rem; z-index: 30; background: var(--tinta); color: var(--papel); padding: 0.75rem 1rem; text-decoration: none; }
+.pular:focus { top: 1rem; color: var(--papel); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Cabeçalho */
+.cabecalho {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.4rem var(--margem);
+  background: color-mix(in srgb, var(--papel) 86%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--linha);
+}
+.marca { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 44px; color: var(--tinta); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.marca:hover { color: var(--tinta); }
+.marca small { font-size: 1em; font-weight: 500; color: var(--grafite); }
+.cabecalho nav ul { display: flex; margin: 0; padding: 0; list-style: none; }
+.cabecalho nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.7rem; color: var(--tinta); text-decoration: none; font-size: var(--pequeno); font-weight: 550; }
+.cabecalho nav a:hover { color: var(--cobalto); text-decoration: underline; }
+.nav-secao { display: none; }
+@media (min-width: 52rem) { .nav-secao { display: list-item; } }
+@media (max-width: 24rem) { .marca small { display: none; } }
+
+.miolo { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
+
+/* Topo */
+.topo { padding: clamp(2rem, 1.5rem + 3vw, 4rem) 0 0; }
+.sobrelinha { margin: 0 0 0.9rem; font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.topo h1 { font-size: var(--display); letter-spacing: -0.045em; line-height: 0.98; max-width: 20ch; margin-bottom: 1.1rem; }
+.lide { font-size: clamp(1.0625rem, 0.95rem + 0.6vw, 1.3125rem); line-height: 1.45; max-width: 52ch; }
+.grifo {
+  background: linear-gradient(transparent 58%, var(--marca-texto) 58%, var(--marca-texto) 92%, transparent 92%);
+  padding: 0 0.06em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Indicadores */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); margin: 2rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+.indicadores li { display: grid; gap: 0.3rem; align-content: start; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--linha); }
+.ind-rotulo { font-size: var(--pequeno); font-weight: 600; color: var(--grafite); }
+.ind-valor { font-size: var(--numero); font-weight: 750; letter-spacing: -0.04em; line-height: 1; }
+.ind-valor small { font-size: 0.5em; letter-spacing: 0; font-weight: 600; margin-left: 0.15em; }
+.ind-contexto { font-size: var(--mini); color: var(--grafite); line-height: 1.45; max-width: 28ch; }
+
+/* Seções: pergunta e resposta à esquerda, a prova à direita */
+.secao { display: grid; gap: 1.25rem 2.5rem; padding-top: var(--espaco-secao); }
+.secao-cabeca .num { display: block; font-size: var(--pequeno); font-weight: 700; color: var(--cobalto); margin-bottom: 0.5rem; }
+.secao-cabeca h2 { font-size: var(--titulo); margin-bottom: 0.9rem; }
+.resposta { font-size: 1.0625rem; line-height: 1.5; max-width: 38ch; }
+.secao-cabeca .apoio { font-size: var(--pequeno); color: var(--grafite); max-width: 40ch; }
+@media (min-width: 62rem) {
+  .secao { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  .secao-cabeca { position: sticky; top: 5rem; align-self: start; }
+}
+
+.painel { background: var(--folha); border: 1px solid var(--linha); border-radius: var(--raio); padding: clamp(1rem, 0.75rem + 1vw, 1.5rem); min-width: 0; }
+.painel-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
+.painel-titulo { margin: 0 0 0.75rem; font-size: var(--pequeno); font-weight: 650; max-width: none; }
+.painel-titulo span { display: block; font-weight: 450; color: var(--grafite); }
+
+/* Controles */
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.alternar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.chip {
+  min-height: 44px; padding: 0 0.75rem; border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--tinta) 40%, transparent); background: transparent; color: var(--tinta);
+  font: inherit; font-size: var(--mini); font-weight: 600; cursor: pointer;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida), border-color var(--rapido);
+}
+.chip:hover { border-color: var(--tinta); }
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
+.opcao { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; font-size: var(--mini); color: var(--grafite); cursor: pointer; }
+.opcao input { width: 1.1rem; height: 1.1rem; accent-color: var(--cobalto); margin: 0; }
+.campo { display: grid; gap: 0.35rem; min-width: 0; }
+.campo label { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+select, input[type="search"] {
+  min-height: 44px; width: 100%; padding: 0 0.85rem;
+  font: inherit; font-size: 0.9375rem; color: var(--tinta);
+  background: var(--papel); border: 1.5px solid var(--linha-forte); border-radius: var(--raio);
+  transition: border-color var(--rapido);
+}
+select:hover, input[type="search"]:hover { border-color: var(--tinta); }
+
+/* Barras horizontais em HTML: crescem do zero e mudam de tamanho ao trocar a medida */
+.barras { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.barra {
+  display: grid; grid-template-columns: minmax(0, 1fr) 4.5rem; gap: 0.15rem 0.75rem; align-items: center;
+  width: 100%; padding: 0.4rem 0.5rem; border: 0; border-radius: 4px; background: transparent;
+  font: inherit; color: inherit; text-align: left;
+  transition: background-color var(--rapido);
+}
+button.barra { cursor: pointer; }
+.barra:hover, .barra.ativa { background: var(--papel-2); }
+.barra.ativa .barra-nome { font-weight: 700; }
+.barra-nome { grid-column: 1 / -1; font-size: var(--mini); line-height: 1.3; }
+.barra-trilho { position: relative; height: 0.85rem; }
+.barra-cheia { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: 0 3px 3px 0; background: var(--cobalto); transform-origin: left; transition: transform 520ms var(--saida), background-color var(--rapido); }
+.barra-cheia.abaixo { background: var(--abaixo); }
+.barra-cheia.marcada { background: var(--marca-texto); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+.barra-media { position: absolute; top: -0.3rem; bottom: -0.3rem; width: 0; border-left: 2px dashed var(--tinta); }
+.barra-valor { font-size: var(--pequeno); font-weight: 700; text-align: right; white-space: nowrap; }
+@media (min-width: 40rem) {
+  .barras.largas .barra { grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr) 4.5rem; }
+  .barras.largas .barra-nome { grid-column: auto; text-align: right; }
+}
+.legenda-media { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 1rem 0 0; font-size: var(--mini); color: var(--grafite); }
+.legenda-media span { display: inline-flex; align-items: center; gap: 0.45rem; }
+.legenda-media i { display: inline-block; width: 0.9rem; height: 0.7rem; border-radius: 2px; }
+.legenda-media i.tracejado { width: 0; height: 1rem; border-left: 2px dashed var(--tinta); border-radius: 0; }
+
+/* Dica flutuante */
+.dica {
+  position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem; border-radius: var(--raio); background: var(--tinta); color: var(--papel);
+  font-size: var(--mini); line-height: 1.45; box-shadow: 0 8px 24px rgba(24, 32, 45, 0.22);
+  opacity: 0; transition: opacity 120ms;
+}
+.dica.visivel { opacity: 1; }
+.dica b { display: block; font-size: var(--pequeno); margin-bottom: 0.15rem; }
+
+/* Tabelas: cabeçalho fixo, números à direita, rolagem própria */
+.tabela-rolagem { overflow: auto; max-height: 34rem; border: 1px solid var(--linha); border-radius: 4px; background: var(--folha); }
+table { width: 100%; border-collapse: collapse; font-size: var(--mini); }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--papel-2); text-align: left; font-weight: 650; color: var(--grafite); line-height: 1.25; padding: 0; border-bottom: 1px solid var(--linha-forte); }
+th button { display: flex; align-items: center; gap: 0.3rem; width: 100%; min-height: 44px; padding: 0.35rem 0.55rem; text-align: inherit; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
+th button:hover, th[aria-sort] button { color: var(--tinta); }
+th .seta { display: inline-block; width: 0.8em; font-size: 0.8em; }
+th.num, td.num { text-align: right; }
+th.num button { justify-content: flex-end; }
+td { padding: 0.5rem 0.55rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+tbody tr:hover { background: var(--papel); }
+td.nome { min-width: 9rem; }
+td.mini-barra { min-width: 6.5rem; font-weight: 650; }
+.trilho { position: relative; display: block; height: 0.5rem; margin-top: 0.3rem; background: var(--papel-2); border-radius: 2px; }
+.trilho > span { position: absolute; inset: 0 auto 0 0; border-radius: 2px; background: var(--cobalto); }
+.trilho > span.abaixo { background: var(--abaixo); }
+.trilho > i { position: absolute; top: -3px; bottom: -3px; border-left: 2px solid var(--tinta); }
+.vazio { padding: 1.5rem 0.75rem; text-align: center; color: var(--grafite); }
+.nota-tabela { margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--grafite); max-width: none; }
+details.ver-tabela { margin-top: 1.25rem; border-top: 1px solid var(--linha); }
+details.ver-tabela summary { display: flex; align-items: center; min-height: 44px; font-size: var(--pequeno); font-weight: 600; color: var(--cobalto); cursor: pointer; }
+details.ver-tabela summary:hover { text-decoration: underline; }
+
+/* Imagens de reserva: aparecem só sem JavaScript */
+.reserva-img { display: block; width: 100%; height: auto; border-radius: 4px; outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+.com-js .reserva-img { display: none; }
+
+/* Como foi feito */
+.feito { display: grid; margin: 0; }
+.feito > div { display: grid; gap: 0.2rem 2rem; padding: 1rem 0; border-top: 1px solid var(--linha); }
+.feito > div:last-child { border-bottom: 1px solid var(--linha); }
+.feito dt { font-weight: 700; }
+.feito dd { margin: 0; color: var(--grafite); }
+@media (min-width: 40rem) { .feito > div { grid-template-columns: 9rem 1fr; } }
+.acoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.15rem;
+  border: 1.5px solid var(--tinta); border-radius: 999px; color: var(--tinta); background: transparent;
+  font-weight: 600; font-size: var(--pequeno); text-decoration: none;
+  transition: background-color var(--rapido) var(--saida), color var(--rapido) var(--saida), transform var(--rapido) var(--saida);
+}
+.botao:hover { background: var(--tinta); color: var(--papel); text-decoration: none; }
+.botao:active { transform: scale(0.97); }
+.botao-principal { background: var(--cobalto); border-color: var(--cobalto); color: #fff; }
+.botao-principal:hover { background: var(--cobalto-escuro); border-color: var(--cobalto-escuro); color: #fff; }
+
+.rodape { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; margin-top: var(--espaco-secao); padding: 1.5rem 0 2rem; border-top: 1px solid var(--linha); color: var(--grafite); font-size: var(--mini); }
+.rodape p { margin: 0; max-width: 70ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+@media print {
+  .cabecalho, .alternar, .filtros, .acoes { display: none; }
+  .tabela-rolagem { max-height: none; overflow: visible; }
+}
+/* ---------- próprio deste painel: o livro de entradas e baixas ---------- */
+.filtros { position: sticky; top: 3.3rem; z-index: 15; display: grid; gap: 0.6rem 1rem; margin: 2.25rem 0 0; padding: 0.85rem 1rem; background: color-mix(in srgb, var(--folha) 94%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 1px 2px rgba(24, 32, 45, 0.05), 0 6px 18px -10px rgba(24, 32, 45, 0.25); }
+.filtros-titulo { margin: 0; font-size: var(--mini); font-weight: 700; color: var(--grafite); }
+.filtros-resumo { margin: 0; font-size: var(--mini); color: var(--grafite); max-width: none; }
+.filtros-resumo strong { color: var(--tinta); }
+.filtros .limpar { min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 1.5px solid var(--linha-forte); background: transparent; font: inherit; font-size: var(--mini); font-weight: 600; color: var(--tinta); cursor: pointer; transition: border-color var(--rapido), transform var(--rapido) var(--saida); }
+.filtros .limpar:hover { border-color: var(--tinta); }
+.filtros .limpar:active { transform: scale(0.97); }
+.filtros .limpar[hidden] { display: none; }
+@media (min-width: 48rem) { .filtros { grid-template-columns: 1.4fr 1fr auto; align-items: end; } .filtros-resumo { grid-column: 1 / -1; } }
+@media (max-width: 47.99rem) { .filtros { position: static; } }
+
+.livro { position: relative; }
+.livro-grade { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0; padding: 0; list-style: none; }
+.ano-col { display: grid; grid-template-rows: 9.5rem 1px 7rem; cursor: default; border-radius: 3px; outline-offset: 2px; }
+.ano-col:hover, .ano-col:focus-visible { background: var(--papel-2); }
+.meia { position: relative; display: flex; }
+.meia.cima { align-items: flex-end; }
+.meia.baixo { align-items: flex-start; }
+.meia span { display: block; width: 100%; height: 100%; transition: transform 520ms var(--saida); }
+.meia.cima span { background: var(--cobalto); border-radius: 3px 3px 0 0; transform-origin: bottom; }
+.meia.baixo span { background: repeating-linear-gradient(135deg, var(--abaixo) 0 5px, #6C7586 5px 7px); border-radius: 0 0 3px 3px; transform-origin: top; }
+.ano-col.fora .meia span { opacity: 0.28; }
+.eixo-zero { background: var(--tinta); }
+.saldo-marca { position: absolute; left: 50%; width: 0.55rem; height: 0.55rem; margin-left: -0.275rem; border-radius: 50%; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); z-index: 2; transition: top 520ms var(--saida); }
+.livro-eixo { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; margin: 0.4rem 0 0; padding: 0; list-style: none; font-size: 0.6875rem; color: var(--grafite); text-align: center; }
+.livro-rotulo { position: absolute; left: 0; font-size: var(--mini); font-weight: 650; color: var(--grafite); pointer-events: none; }
+.livro-rotulo.r-cima { top: 0; }
+.livro-rotulo.r-baixo { bottom: 1.6rem; }
+.saldo-legenda i { width: 0.7rem !important; height: 0.7rem !important; border-radius: 50% !important; background: var(--marca-texto); box-shadow: 0 0 0 2px var(--tinta); }
+.motivos-pilha { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; height: 100%; gap: 1px; }
+.motivos-pilha b { display: block; width: 100%; }
+
+/* Barras de saldo centradas no zero */
+.barra-trilho.zero { background: linear-gradient(var(--linha-forte), var(--linha-forte)) no-repeat 50% 0 / 1px 100%; }
+.barra-cheia.neg { background: var(--abaixo); }
+
+/* Linha de sobrevivência (SVG próprio) */
+.linha-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.linha-svg .grade { stroke: var(--linha); stroke-width: 1; }
+.linha-svg .rot { fill: var(--grafite); font-size: 11px; font-family: var(--fonte); }
+.linha-svg .serie { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.linha-svg circle { stroke: var(--folha); stroke-width: 2; }
+.linha-svg .alvo { fill: transparent; stroke: none; cursor: default; }
+.linha-svg .alvo:focus-visible { outline: none; }
+.linha-svg .alvo:focus-visible + circle, .linha-svg .alvo:hover + circle { r: 6; }
+
+.duas { display: grid; gap: 1.25rem; }
+@media (min-width: 62rem) { .duas { grid-template-columns: 1fr 1fr; } }
+.mei-comp { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.mei-comp li { display: grid; grid-template-columns: 7.5rem 1fr 3.5rem; gap: 0.75rem; align-items: center; font-size: var(--mini); }
+.mei-comp .trilho { height: 0.85rem; margin: 0; }
+.mei-comp b { text-align: right; font-size: var(--pequeno); }
+.teste { margin: 0.9rem 0 0; padding: 0.75rem 0.9rem; background: var(--papel); border-radius: 4px; font-size: var(--mini); color: var(--grafite); max-width: none; }
+.teste strong { color: var(--tinta); }
+
+/* Pipeline */
+.pipeline { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: etapa; }
+.pipeline li { position: relative; display: grid; gap: 0.15rem; padding: 1rem 1.1rem; background: var(--papel); }
+.pipeline li:first-child { border-radius: 4px 4px 0 0; }
+.pipeline li:last-child { border-radius: 0 0 4px 4px; background: var(--tinta); color: var(--papel); }
+.pipeline li:last-child .p-rot { color: #C5CBC0; }
+.p-rot { font-size: var(--mini); font-weight: 650; color: var(--grafite); }
+.p-val { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 750; letter-spacing: -0.035em; line-height: 1.1; }
+.p-det { font-size: 0.75rem; color: inherit; opacity: 0.8; }
+@media (min-width: 52rem) {
+  .pipeline { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pipeline li:first-child { border-radius: 4px 0 0 4px; }
+  .pipeline li:last-child { border-radius: 0 4px 4px 0; }
+  .pipeline li:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 50%; z-index: 1; width: 16px; height: 16px; margin-top: -8px; background: var(--papel); border-top: 2px solid var(--tinta); border-right: 2px solid var(--tinta); transform: rotate(45deg); }
+}
+.metricas-etl { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 1rem 0 0; padding: 0; list-style: none; font-size: var(--pequeno); color: var(--grafite); }
+.metricas-etl strong { color: var(--tinta); }
+pre.codigo { margin: 1rem 0 0; padding: 1rem; overflow-x: auto; background: var(--tinta); color: #E1E5DE; border-radius: 4px; font-size: 0.78rem; line-height: 1.55; }
+pre.codigo code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+</style>
+<noscript><style>.so-com-js { display: none !important; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="cabecalho">
+  <a class="marca" href="https://carvalhoo3.github.io/" aria-label="Luan Carvalho, voltar ao portfólio">
+    <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="16" width="6" height="12" fill="currentColor"/><rect x="13" y="9" width="6" height="19" fill="#F2C230"/><rect x="22" y="4" width="6" height="24" fill="currentColor"/></svg>
+    <span>Luan Carvalho <small>· portfólio</small></span>
+  </a>
+  <nav aria-label="Seções do painel">
+    <ul>
+      <li class="nav-secao"><a href="#ano-a-ano">Ano a ano</a></li>
+      <li class="nav-secao"><a href="#atividades">Atividades</a></li>
+      <li class="nav-secao"><a href="#sobrevivencia">Sobrevivência</a></li>
+      <li class="nav-secao"><a href="#pipeline">Pipeline</a></li>
+      <li><a href="https://github.com/CarvalhoO3/empresas-abertas-campinas">Código</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="conteudo" class="miolo">
+  <section class="topo" aria-labelledby="titulo">
+    <p class="sobrelinha">Engenharia e análise de dados · CNPJ da Receita Federal · Campinas, $periodo</p>
+    <h1 id="titulo">Quais atividades mais abrem e mais fecham empresas em Campinas</h1>
+    <p class="lide">Li $etl_csv_gb GB de arquivos da Receita, um zip de cada vez, e fiquei com os $etl_linhas_campinas estabelecimentos da cidade. De $periodo_recente, <span class="grifo">$top_saldo_nome teve o melhor saldo: $top_saldo a mais</span> entre aberturas e baixas.</p>
+
+    <ul class="indicadores" aria-label="Indicadores de $periodo_recente">
+      <li><span class="ind-rotulo">Aberturas, $periodo_recente</span><span class="ind-valor">$aberturas_rec</span><span class="ind-contexto">$aberturas_ult só em 2025. $pct_mei_aberturas_rec% são ou já foram MEI.</span></li>
+      <li><span class="ind-rotulo">Baixas, $periodo_recente</span><span class="ind-valor">$fechamentos_rec</span><span class="ind-contexto">$fechamentos_por_100_rec baixas para cada 100 aberturas. $pct_de_oficio_rec% feitas de ofício pela Receita.</span></li>
+      <li><span class="ind-rotulo">Saldo, $periodo_recente</span><span class="ind-valor">$saldo_rec</span><span class="ind-contexto">Aberturas menos baixas. $top5_saldo_pct% dele vem de só 5 atividades.</span></li>
+      <li><span class="ind-rotulo">Sem baixa após 3 anos</span><span class="ind-valor">$sob3_media<small>%</small></span><span class="ind-contexto">Média dos abertos de $sob3_coortes. MEI: $mei_sob3%; quem nunca foi MEI: $nao_mei_sob3%.</span></li>
+    </ul>
+
+    <form class="filtros so-com-js" id="filtros" aria-labelledby="filtros-titulo" onsubmit="return false">
+      <p class="filtros-titulo so-leitor" id="filtros-titulo">Filtros do painel</p>
+      <div class="campo">
+        <label for="f-setor">Setor (seção da CNAE)</label>
+        <select id="f-setor"><option value="">Todos os setores</option></select>
+      </div>
+      <div class="campo">
+        <label for="f-ano">Período do ranking</label>
+        <select id="f-ano"></select>
+      </div>
+      <button type="button" class="limpar" id="f-limpar" hidden>Limpar filtros</button>
+      <p class="filtros-resumo" id="f-resumo" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="secao" id="ano-a-ano" aria-labelledby="s1">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 1</span>
+      <h2 id="s1">A cidade abre mais do que fecha?</h2>
+      <p class="resposta">Sim, em todos os anos. De $periodo foram <strong>$aberturas_periodo aberturas</strong> e $fechamentos_periodo baixas. Em 2025, $aberturas_ult aberturas contra $fechamentos_ult baixas.</p>
+      <p class="apoio">O pico de baixas foi em $ano_pico_fechamentos ($pico_fechamentos). Os saltos de 2015 e 2018 vieram de baixas em lote feitas pela própria Receita ($de_oficio_2015 e $de_oficio_2018), limpando o cadastro: troque a visão para ver quem pediu cada baixa.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="visao-livro">
+          <legend>Visão do gráfico ano a ano</legend>
+          <button type="button" class="chip" data-visao="saldo" aria-pressed="true">Aberturas x baixas</button>
+          <button type="button" class="chip" data-visao="motivo" aria-pressed="false">Baixas por motivo</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="livro-titulo" aria-live="polite"></p>
+      <div class="livro so-com-js">
+        <ul class="livro-grade" id="graf-livro" aria-describedby="livro-titulo"></ul>
+        <ul class="livro-eixo" id="eixo-livro" aria-hidden="true"></ul>
+      </div>
+      <div class="legenda-media so-com-js" id="livro-legenda"></div>
+      <img class="reserva-img" src="graficos/aberturas_fechamentos.png" alt="Aberturas e baixas de estabelecimentos em Campinas por ano, $periodo" loading="lazy" width="1350" height="690">
+      <details class="ver-tabela so-com-js">
+        <summary>Ver os números em tabela</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela ano a ano, com rolagem">
+          <table id="tab-ano">
+            <caption class="so-leitor">Aberturas, baixas e saldo por ano, para o setor escolhido.</caption>
+            <thead><tr>
+              <th scope="col" class="num" data-campo="ano"><button type="button">Ano<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="ab"><button type="button">Aberturas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="fe"><button type="button">Baixas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="saldo"><button type="button">Saldo<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="atividades" aria-labelledby="s2">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 2</span>
+      <h2 id="s2">Quem mais abre, quem mais fecha e onde o saldo é melhor?</h2>
+      <p class="resposta">De $periodo_recente, <strong>$top_aberturas_nome</strong> é a atividade que mais abre ($top_aberturas) e a que mais fecha ($top_fechamentos baixas). O melhor saldo é de <strong>$top_saldo_nome</strong> ($top_saldo).</p>
+      <p class="apoio">Entre as atividades com 1.000 aberturas ou mais, $melhor_razao_nome tem só $melhor_razao baixas por 100 aberturas; $pior_razao_nome tem $pior_razao. Use os filtros acima para escolher setor e ano.</p>
+    </div>
+    <div class="painel">
+      <div class="painel-topo so-com-js">
+        <fieldset class="alternar" id="medida-rank">
+          <legend>Medida do ranking de atividades</legend>
+          <button type="button" class="chip" data-medida="saldo" aria-pressed="true">Saldo</button>
+          <button type="button" class="chip" data-medida="ab" aria-pressed="false">Aberturas</button>
+          <button type="button" class="chip" data-medida="fe" aria-pressed="false">Baixas</button>
+          <button type="button" class="chip" data-medida="razao" aria-pressed="false">Baixas por 100 aberturas</button>
+        </fieldset>
+      </div>
+      <p class="painel-titulo so-com-js" id="rank-titulo" aria-live="polite"></p>
+      <ul class="barras largas" id="graf-rank" aria-describedby="rank-titulo"></ul>
+      <div class="legenda-media so-com-js" id="rank-legenda"></div>
+      <img class="reserva-img" src="graficos/saldo_por_atividade.png" alt="Saldo por atividade de $periodo_recente: as 8 maiores e as 5 menores" loading="lazy" width="1350" height="840">
+      <details class="ver-tabela so-com-js" id="det-rank">
+        <summary>Ver todas as atividades em tabela, com busca</summary>
+        <div class="campo" style="margin: 0.5rem 0 0.75rem">
+          <label for="busca-ativ">Buscar atividade</label>
+          <input type="search" id="busca-ativ" placeholder="Ex.: restaurante, construção, saúde" autocomplete="off">
+        </div>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela de atividades, com rolagem">
+          <table id="tab-rank">
+            <caption class="so-leitor">Aberturas, baixas e saldo por divisão da CNAE no período e setor escolhidos. Use os botões do cabeçalho para ordenar.</caption>
+            <thead><tr>
+              <th scope="col" data-campo="nome" data-tipo="texto"><button type="button">Atividade (divisão CNAE)<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="ab"><button type="button">Aberturas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="fe"><button type="button">Baixas<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="saldo"><button type="button">Saldo<span class="seta" aria-hidden="true"></span></button></th>
+              <th scope="col" class="num" data-campo="razao"><button type="button">Baixas por 100 aberturas<span class="seta" aria-hidden="true"></span></button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="nota-tabela">Atividade = divisão da CNAE (2 primeiros dígitos) da atividade principal. Baixas por 100 aberturas só aparece com 30 aberturas ou mais.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="secao" id="sobrevivencia" aria-labelledby="s3">
+    <div class="secao-cabeca">
+      <span class="num">Pergunta 3</span>
+      <h2 id="s3">Quantas continuam abertas depois de alguns anos?</h2>
+      <p class="resposta">Dos abertos de $sob3_coortes, <strong>$sob3_media%</strong> não tinham baixa 3 anos depois. Por setor, vai de $sob3_secao_min% ($sob3_secao_min_nome) a $sob3_secao_max% ($sob3_secao_max_nome).</p>
+      <p class="apoio">Sobrevivência simples: conta quem não tem baixa registrada. Empresa inapta ou parada sem baixa conta como sobrevivente, então o número real tende a ser menor.</p>
+    </div>
+    <div class="painel">
+      <p class="painel-titulo so-com-js">Sem baixa registrada depois de 1, 3 e 5 anos, por ano de abertura<span>% dos estabelecimentos abertos no ano. Só aparecem anos que já completaram o prazo.</span></p>
+      <div class="so-com-js" id="graf-coorte"></div>
+      <div class="legenda-media so-com-js" id="coorte-legenda"></div>
+      <img class="reserva-img" src="graficos/sobrevivencia_coorte.png" alt="Sobrevivência por ano de abertura" loading="lazy" width="1350" height="630">
+      <div class="duas so-com-js" style="margin-top: 1.75rem">
+        <div>
+          <p class="painel-titulo">Sem baixa após 3 anos, por setor<span>Abertos de $sob3_coortes; setores com 500 aberturas ou mais.</span></p>
+          <ul class="barras" id="graf-secao" aria-label="Sobrevivência de 3 anos por setor"></ul>
+        </div>
+        <div>
+          <p class="painel-titulo">MEI e quem nunca foi MEI<span>Mesmo recorte: abertos de $sob3_coortes.</span></p>
+          <ul class="mei-comp" id="graf-mei"></ul>
+          <p class="teste">Diferença de <strong>$mei_dif_pp pontos</strong> (intervalo de 95%: $mei_ic_inf a $mei_ic_sup). Num teste de duas proporções, z = $mei_z: diferença grande demais para ser acaso. Isso mostra associação, não causa: o MEI é mais simples de abrir e de fechar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" id="pipeline" aria-labelledby="s4">
+    <div class="secao-cabeca">
+      <span class="num">Engenharia de dados</span>
+      <h2 id="s4">Como $etl_csv_gb GB viraram $parquet_mb MB</h2>
+      <p class="resposta">O arquivo inteiro do CNPJ não cabe na memória de um notebook comum. O ETL baixa um zip por vez, lê o CSV em pedaços de 500 mil linhas direto de dentro do zip e guarda só Campinas.</p>
+      <p class="apoio">Pico de memória medido no processo: $etl_pico_memoria_mb MB. Cada zip é apagado depois de processado, então o disco nunca guarda mais de um arquivo grande.</p>
+    </div>
+    <div class="painel">
+      <ol class="pipeline" aria-label="Etapas do ETL">
+        <li><span class="p-rot">1. Baixar</span><span class="p-val">$etl_zip_gb GB</span><span class="p-det">11 zips da Receita (10 de estabelecimentos e o Simples)</span></li>
+        <li><span class="p-rot">2. Ler em pedaços</span><span class="p-val">$etl_csv_gb GB</span><span class="p-det">de CSV, sem descompactar no disco</span></li>
+        <li><span class="p-rot">3. Filtrar Campinas</span><span class="p-val">$etl_linhas_lidas</span><span class="p-det">linhas lidas, $etl_linhas_campinas ficaram</span></li>
+        <li><span class="p-rot">4. Gravar</span><span class="p-val">$parquet_mb MB</span><span class="p-det">em Parquet, depois SQLite para as consultas</span></li>
+      </ol>
+      <ul class="metricas-etl">
+        <li>Tempo de processamento: <strong>$etl_minutos min</strong></li>
+        <li>Pico de memória: <strong>$etl_pico_memoria_mb MB</strong></li>
+        <li>Simples lido: <strong>$etl_linhas_simples linhas</strong></li>
+      </ul>
+      <details class="ver-tabela">
+        <summary>Ver arquivo por arquivo</summary>
+        <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Medidas do ETL por arquivo, com rolagem">
+          <table id="tab-etl">
+            <caption class="so-leitor">Tamanho, linhas lidas, linhas de Campinas e tempo de cada arquivo.</caption>
+            <thead><tr><th scope="col">Arquivo</th><th scope="col" class="num">Zip (MB)</th><th scope="col" class="num">Linhas lidas</th><th scope="col" class="num">Linhas de Campinas</th><th scope="col" class="num">Segundos</th></tr></thead>
+            <tbody>$etl_linhas_html</tbody>
+          </table>
+        </div>
+      </details>
+      <pre class="codigo"><code>for pedaco in pd.read_csv(zip.open(csv), sep=";", encoding="latin-1",
+                          header=None, dtype=str, usecols=colunas,
+                          chunksize=500_000):
+    partes.append(pedaco[pedaco["municipio"] == "6291"])  # Campinas</code></pre>
+    </div>
+  </section>
+
+  <section class="secao" id="como-foi-feito" aria-labelledby="s5">
+    <div class="secao-cabeca">
+      <span class="num">Método</span>
+      <h2 id="s5">Como foi feito</h2>
+      <p class="apoio">Os números desta página saem dos arquivos em resultados/, gerados por 9 consultas SQL e um teste estatístico que o analise.py roda. Nenhum CNPJ, nome ou sócio aparece aqui: só contagens.</p>
+    </div>
+    <div>
+      <dl class="feito">
+        <div><dt>Fonte</dt><dd><a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">Cadastro Nacional da Pessoa Jurídica (CNPJ)</a>, dados abertos da Receita Federal, arquivos de novembro de 2026 (referência $data_referencia). Nomes das divisões da CNAE pela API do IBGE.</dd></div>
+        <div><dt>Licença</dt><dd>Creative Commons Attribution, conforme a <a href="https://dados.gov.br/dados/conjuntos-dados/cadastro-nacional-da-pessoa-juridica---cnpj">página do conjunto no dados.gov.br</a>. Dados abertos federais também seguem o <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm">Decreto 8.777/2016</a>: uso livre citando a fonte.</dd></div>
+        <div><dt>Recorte</dt><dd>Município 6291 da tabela de municípios da Receita (Campinas/SP; o código do IBGE é outro). Conta estabelecimentos (matriz e filial), não empresas.</dd></div>
+        <div><dt>Abertura</dt><dd>Ano da data de início da atividade. Cadastros anulados ficam fora.</dd></div>
+        <div><dt>Baixa</dt><dd>Situação cadastral baixada, no ano da data da situação. Essa é a data em que a baixa foi registrada: pode vir anos depois do fechamento real, sobretudo nas baixas de ofício, feitas pela Receita em lote.</dd></div>
+        <div><dt>MEI</dt><dd>CNPJ com data de opção pelo MEI na tabela do Simples (é ou já foi MEI).</dd></div>
+        <div><dt>Cuidados</dt><dd>A base é uma foto de hoje: mostra a situação atual de cada estabelecimento, não o histórico. Inaptas e suspensas não entram como baixa. Mudança de endereço para fora de Campinas some da conta da cidade.</dd></div>
+      </dl>
+      <div class="acoes">
+        <a class="botao botao-principal" href="https://github.com/CarvalhoO3/empresas-abertas-campinas">Ver o código no GitHub</a>
+        <a class="botao" href="https://carvalhoo3.github.io/">Voltar ao portfólio</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="rodape">
+    <p>Fonte: Receita Federal, dados abertos do CNPJ (licença Creative Commons Atribuição) e IBGE (CNAE). Só números agregados; análise de dados históricos.</p>
+    <p>Luan Carvalho · Python (pandas, pyarrow) · SQL (SQLite) · Parquet</p>
+  </footer>
+</main>
+
+<div class="dica" id="dica" aria-hidden="true"></div>
+
+<script id="dados" type="application/json">$dados_json</script>
+<script>
+(function () {
+  "use strict";
+  document.documentElement.classList.add("com-js");
+  var D = JSON.parse(document.getElementById("dados").textContent);
+  var calmo = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ANOS = []; for (var a = D.anos[0]; a <= D.anos[1]; a++) ANOS.push(a);
+
+  // ---------- formatação ----------
+  function num(v, casas) {
+    if (v === null || v === undefined || isNaN(v)) return "sem dado";
+    return v.toLocaleString("pt-BR", { minimumFractionDigits: casas || 0, maximumFractionDigits: casas || 0 });
+  }
+  function sinal(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + num(Math.abs(v)); }
+  function pct(v) { return v === null || v === undefined ? "sem dado" : num(v, 1) + "%"; }
+  function el(tag, cls, texto) { var e = document.createElement(tag); if (cls) e.className = cls; if (texto !== undefined) e.textContent = texto; return e; }
+
+  // ---------- dica flutuante (mouse, toque e teclado) ----------
+  var dica = document.getElementById("dica");
+  function mostrarDica(alvo, linhas, x, y) {
+    dica.textContent = "";
+    linhas.forEach(function (l, i) { dica.appendChild(el(i === 0 ? "b" : "div", null, l)); });
+    if (x === undefined) { var r = alvo.getBoundingClientRect(); x = r.left + Math.min(r.width / 2, 160); y = r.top; }
+    dica.classList.add("visivel");
+    var w = dica.offsetWidth, h = dica.offsetHeight;
+    var left = Math.min(Math.max(8, x - w / 2), window.innerWidth - w - 8);
+    var top = y - h - 12; if (top < 60) top = y + 22;
+    dica.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+  }
+  function esconderDica() { dica.classList.remove("visivel"); }
+  function ligarDica(alvo, linhas) {
+    alvo.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse") mostrarDica(alvo, linhas(), e.clientX, e.clientY); });
+    alvo.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") mostrarDica(alvo, linhas(), e.clientX, e.clientY); });
+    alvo.addEventListener("pointerleave", esconderDica);
+    alvo.addEventListener("focus", function () { if (alvo.matches(":focus-visible")) mostrarDica(alvo, linhas()); });
+    alvo.addEventListener("blur", esconderDica);
+  }
+  window.addEventListener("scroll", esconderDica, { passive: true });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") esconderDica(); });
+
+  function crescer(barras, eixo) {
+    if (calmo) return;
+    barras.forEach(function (b) { b.dataset.final = b.style.transform; b.style.transform = eixo === "y" ? "scaleY(0)" : "scaleX(0)"; });
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      barras.forEach(function (b, i) { b.style.transitionDelay = Math.min(i * 18, 360) + "ms"; b.style.transform = b.dataset.final; });
+      setTimeout(function () { barras.forEach(function (b) { b.style.transitionDelay = ""; }); }, 900);
+    }); });
+  }
+  function alternar(grupo, aoMudar) {
+    var botoes = grupo.querySelectorAll(".chip");
+    botoes.forEach(function (b) {
+      b.addEventListener("click", function () {
+        botoes.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        aoMudar(b.dataset.medida || b.dataset.visao);
+      });
+    });
+  }
+  function legenda(alvo, partes) {
+    alvo.textContent = "";
+    partes.forEach(function (p) {
+      var s = el("span"); var i = el("i", p.classe || "");
+      if (p.cor) i.style.background = p.cor;
+      s.appendChild(i); s.appendChild(document.createTextNode(p.texto)); alvo.appendChild(s);
+    });
+  }
+
+  // ---------- filtros: setor e período ----------
+  var fSetor = document.getElementById("f-setor"), fAno = document.getElementById("f-ano");
+  var PADRAO_ANO = D.recente + "-" + D.anos[1];
+  Object.keys(D.secoes).forEach(function (s) {
+    var o = el("option", null, s + " · " + D.secoes[s]); o.value = s; fSetor.appendChild(o);
+  });
+  [[PADRAO_ANO, "Últimos 5 anos (" + D.recente + " a " + D.anos[1] + ")"], [D.anos[0] + "-" + D.anos[1], "Todo o período (" + D.anos[0] + " a " + D.anos[1] + ")"]]
+    .concat(ANOS.slice().reverse().map(function (a) { return [a + "-" + a, String(a)]; }))
+    .forEach(function (p) { var o = el("option", null, p[1]); o.value = p[0]; fAno.appendChild(o); });
+  fAno.value = PADRAO_ANO;
+  function faixa() { var p = fAno.value.split("-"); return [+p[0], +p[1]]; }
+  function nomeSetor() { return fSetor.value ? D.secoes[fSetor.value] : "todos os setores"; }
+  function textoFaixa() { var f = faixa(); return f[0] === f[1] ? String(f[0]) : f[0] + " a " + f[1]; }
+
+  // agrega as linhas [divisão, ano, aberturas, baixas] conforme o filtro
+  function porAno() {
+    var m = {}; ANOS.forEach(function (a) { m[a] = { ano: a, ab: 0, fe: 0 }; });
+    D.da.forEach(function (r) {
+      if (fSetor.value && D.divisoes[r[0]][1] !== fSetor.value) return;
+      m[r[1]].ab += r[2]; m[r[1]].fe += r[3];
+    });
+    return ANOS.map(function (a) { var x = m[a]; x.saldo = x.ab - x.fe; return x; });
+  }
+  function porDivisao() {
+    var f = faixa(), m = {};
+    D.da.forEach(function (r) {
+      var d = D.divisoes[r[0]];
+      if (fSetor.value && d[1] !== fSetor.value) return;
+      if (r[1] < f[0] || r[1] > f[1]) return;
+      var x = m[r[0]] || (m[r[0]] = { cod: r[0], nome: d[0], secao: d[1], ab: 0, fe: 0 });
+      x.ab += r[2]; x.fe += r[3];
+    });
+    return Object.keys(m).map(function (k) {
+      var x = m[k]; x.saldo = x.ab - x.fe; x.razao = x.ab >= 30 ? Math.round(1000 * x.fe / x.ab) / 10 : null; return x;
+    });
+  }
+
+  // ---------- 1. livro de entradas e baixas ----------
+  var visaoLivro = "saldo";
+  var CORES_MOTIVO = { "Pedido da empresa": "var(--tinta)", "De ofício pela Receita": "var(--abaixo)", "Incorporação, fusão ou cisão": "var(--marca-texto)", "Outros motivos": "#C5CBC0" };
+  var grade = document.getElementById("graf-livro"), eixoL = document.getElementById("eixo-livro");
+  function desenharLivro() {
+    var dados = porAno(), f = faixa();
+    var motivo = visaoLivro === "motivo";
+    var max = Math.max.apply(null, dados.map(function (d) { return Math.max(d.ab, d.fe); })) || 1;
+    var primeira = !grade.children.length;
+    grade.textContent = ""; eixoL.textContent = "";
+    var cheias = [];
+    var linhasMot = {}; D.motivos.linhas.forEach(function (l) { linhasMot[l[0]] = l; });
+    dados.forEach(function (d) {
+      var li = el("li", "ano-col" + (d.ano < f[0] || d.ano > f[1] ? " fora" : "")); li.tabIndex = 0;
+      var cima = el("div", "meia cima"), zero = el("div", "eixo-zero"), baixo = el("div", "meia baixo");
+      var sAb = el("span"); sAb.style.transform = "scaleY(" + (d.ab / max) + ")"; cima.appendChild(sAb); cheias.push(sAb);
+      if (motivo && !fSetor.value && linhasMot[d.ano]) {
+        var pilha = el("div", "motivos-pilha"); pilha.style.height = (100 * d.fe / max) + "%";
+        D.motivos.grupos.forEach(function (g, i) {
+          var v = linhasMot[d.ano][i + 1]; if (!v) return;
+          var b = el("b"); b.style.height = (100 * v / d.fe) + "%"; b.style.background = CORES_MOTIVO[g] || "#C5CBC0"; pilha.appendChild(b);
+        });
+        baixo.appendChild(pilha);
+      } else {
+        var sFe = el("span"); sFe.style.transform = "scaleY(" + (d.fe / max) + ")"; baixo.appendChild(sFe); cheias.push(sFe);
+      }
+      if (!motivo) {
+        var m = el("i", "saldo-marca");
+        var alturaCima = 9.5, alturaBaixo = 7; // rem, iguais ao CSS
+        var y = d.saldo >= 0 ? alturaCima * (1 - d.saldo / max) : alturaCima + alturaBaixo * (-d.saldo / max);
+        m.style.top = "calc(" + y + "rem - 0.275rem)"; li.style.position = "relative"; li.appendChild(m);
+      }
+      li.appendChild(cima); li.appendChild(zero); li.appendChild(baixo);
+      li.appendChild(el("span", "so-leitor", d.ano + ": " + num(d.ab) + " aberturas, " + num(d.fe) + " baixas, saldo " + sinal(d.saldo)));
+      ligarDica(li, function () {
+        var l = [String(d.ano), num(d.ab) + " aberturas", num(d.fe) + " baixas", "Saldo: " + sinal(d.saldo)];
+        if (motivo && !fSetor.value && linhasMot[d.ano]) D.motivos.grupos.forEach(function (g, i) { l.push(g + ": " + num(linhasMot[d.ano][i + 1])); });
+        return l;
+      });
+      grade.appendChild(li);
+      eixoL.appendChild(el("li", null, "'" + String(d.ano).slice(2)));
+    });
+    if (primeira) crescer(cheias, "y");
+    var tot = dados.reduce(function (s, d) { return [s[0] + d.ab, s[1] + d.fe]; }, [0, 0]);
+    document.getElementById("livro-titulo").textContent = (motivo && fSetor.value
+      ? "O motivo da baixa só existe para a cidade toda: limpe o setor para ver. "
+      : "") + "Aberturas sobem, baixas descem · " + nomeSetor() + " · " + D.anos[0] + " a " + D.anos[1] + ": " + num(tot[0]) + " aberturas e " + num(tot[1]) + " baixas";
+    var leg = [{ cor: "var(--cobalto)", texto: "aberturas" }];
+    if (motivo && !fSetor.value) D.motivos.grupos.forEach(function (g) { leg.push({ cor: CORES_MOTIVO[g], texto: "baixa: " + g.toLowerCase() }); });
+    else { leg.push({ cor: "var(--abaixo)", texto: "baixas" }); leg.push({ classe: "saldo-legenda", texto: "saldo do ano" }); }
+    if (f[0] !== D.anos[0] || f[1] !== D.anos[1]) leg.push({ cor: "rgba(43,69,216,0.28)", texto: "fora do período escolhido" });
+    legenda(document.getElementById("livro-legenda"), leg);
+    desenharTabAno(dados);
+  }
+  alternar(document.getElementById("visao-livro"), function (v) { visaoLivro = v; desenharLivro(); });
+
+  // ---------- 2. ranking de atividades ----------
+  var MEDIDAS = {
+    saldo: { titulo: "Saldo (aberturas menos baixas)", fmt: sinal },
+    ab: { titulo: "Aberturas", fmt: num },
+    fe: { titulo: "Baixas", fmt: num },
+    razao: { titulo: "Baixas para cada 100 aberturas (atividades com 30 aberturas ou mais; menor no topo)", fmt: function (v) { return num(v, 1); } }
+  };
+  var medida = "saldo";
+  var listaRank = document.getElementById("graf-rank");
+  function desenharRank() {
+    var todos = porDivisao(), m = MEDIDAS[medida];
+    var lista = todos.filter(function (x) { return x[medida] !== null; });
+    lista.sort(function (a, b) { return medida === "razao" ? a.razao - b.razao : b[medida] - a[medida]; });
+    var mostrar = lista.length > 15 ? (medida === "saldo" ? lista.slice(0, 10).concat(lista.slice(-5)) : lista.slice(0, 15)) : lista;
+    var centro = medida === "saldo" && mostrar.some(function (x) { return x.saldo < 0; });
+    var max = Math.max.apply(null, mostrar.map(function (x) { return Math.abs(x[medida]); })) || 1;
+    document.getElementById("rank-titulo").textContent = m.titulo + " · " + nomeSetor() + " · " + textoFaixa() +
+      (lista.length > mostrar.length ? (medida === "saldo" ? " · as 10 maiores e as 5 menores de " : " · as 15 primeiras de ") + lista.length + " atividades" : " · " + lista.length + " atividades");
+    var chave = medida + fSetor.value + fAno.value;
+    var primeira = listaRank.dataset.chave !== chave; listaRank.dataset.chave = chave;
+    listaRank.textContent = "";
+    var cheias = [];
+    if (!mostrar.length) { listaRank.appendChild(el("li", "vazio", "Nenhuma atividade com dados neste filtro. Escolha outro setor ou período.")); }
+    mostrar.forEach(function (x, i) {
+      var li = el("li"), linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.appendChild(el("span", "barra-nome", x.nome));
+      var trilho = el("span", "barra-trilho" + (centro ? " zero" : ""));
+      var cheia = el("span", "barra-cheia" + (x[medida] < 0 ? " neg" : "") + (i === 0 ? " marcada" : ""));
+      var esc = Math.max(Math.abs(x[medida]) / max, 0.004);
+      if (centro) {
+        cheia.style.width = "50%";
+        if (x[medida] >= 0) { cheia.style.left = "50%"; cheia.style.transformOrigin = "left"; }
+        else { cheia.style.left = "0"; cheia.style.transformOrigin = "right"; }
+      }
+      cheia.style.transform = "scaleX(" + esc + ")";
+      trilho.appendChild(cheia); linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", m.fmt(x[medida])));
+      linha.appendChild(el("span", "so-leitor", ". " + num(x.ab) + " aberturas, " + num(x.fe) + " baixas"));
+      ligarDica(linha, function () { return [x.nome, "Setor " + x.secao + " · " + D.secoes[x.secao], num(x.ab) + " aberturas · " + num(x.fe) + " baixas", "Saldo " + sinal(x.saldo) + (x.razao !== null ? " · " + num(x.razao, 1) + " baixas por 100 aberturas" : "")]; });
+      li.appendChild(linha); listaRank.appendChild(li); cheias.push(cheia);
+    });
+    if (primeira) crescer(cheias, "x");
+    var leg = medida === "saldo"
+      ? [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "abriu mais do que fechou" }, { cor: "var(--abaixo)", texto: "fechou mais do que abriu" }]
+      : [{ cor: "var(--marca-texto)", texto: "primeira do ranking" }, { cor: "var(--cobalto)", texto: "demais atividades" }];
+    legenda(document.getElementById("rank-legenda"), leg);
+    desenharTabRank(todos);
+  }
+  alternar(document.getElementById("medida-rank"), function (v) { medida = v; desenharRank(); });
+
+  // ---------- tabelas ordenáveis ----------
+  function tabelaOrdenavel(tabela, estado, redesenhar) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      th.querySelector("button").addEventListener("click", function () {
+        var campo = th.dataset.campo;
+        if (estado.campo === campo) estado.asc = !estado.asc;
+        else { estado.campo = campo; estado.asc = th.dataset.tipo === "texto"; }
+        redesenhar();
+      });
+    });
+  }
+  function marcarOrdem(tabela, estado) {
+    tabela.querySelectorAll("th[data-campo]").forEach(function (th) {
+      var ativo = th.dataset.campo === estado.campo;
+      if (ativo) th.setAttribute("aria-sort", estado.asc ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+      th.querySelector(".seta").textContent = ativo ? (estado.asc ? "▲" : "▼") : "";
+    });
+  }
+  function ordenar(lista, estado) {
+    var c = estado.campo, s = estado.asc ? 1 : -1;
+    return lista.slice().sort(function (a, b) {
+      var x = a[c], y = b[c];
+      if (x === null) return 1; if (y === null) return -1;
+      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * s;
+    });
+  }
+  function celula(tr, texto, classe) { var td = el("td", classe, texto); tr.appendChild(td); return td; }
+
+  var tabAno = document.getElementById("tab-ano"), ordAno = { campo: "ano", asc: false }, ultimoAno = [];
+  function desenharTabAno(dados) {
+    if (dados) ultimoAno = dados;
+    var corpo = tabAno.tBodies[0]; corpo.textContent = "";
+    ordenar(ultimoAno, ordAno).forEach(function (d) {
+      var tr = el("tr"); celula(tr, String(d.ano), "num"); celula(tr, num(d.ab), "num"); celula(tr, num(d.fe), "num"); celula(tr, sinal(d.saldo), "num"); corpo.appendChild(tr);
+    });
+    marcarOrdem(tabAno, ordAno);
+  }
+  tabelaOrdenavel(tabAno, ordAno, function () { desenharTabAno(); });
+
+  var tabRank = document.getElementById("tab-rank"), ordRank = { campo: "saldo", asc: false }, ultimoRank = [];
+  var busca = document.getElementById("busca-ativ");
+  function semAcento(t) { return t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function desenharTabRank(dados) {
+    if (dados) ultimoRank = dados;
+    var termo = semAcento(busca.value.trim());
+    var lista = ultimoRank.filter(function (x) { return !termo || semAcento(x.nome).indexOf(termo) >= 0; });
+    var corpo = tabRank.tBodies[0]; corpo.textContent = "";
+    if (!lista.length) { var tr0 = el("tr"), td0 = el("td", "vazio", termo ? "Nenhuma atividade com esse nome neste filtro. Apague a busca ou troque o setor." : "Sem dados neste filtro."); td0.colSpan = 5; tr0.appendChild(td0); corpo.appendChild(tr0); }
+    ordenar(lista, ordRank).forEach(function (x) {
+      var tr = el("tr"); celula(tr, x.nome, "nome"); celula(tr, num(x.ab), "num"); celula(tr, num(x.fe), "num"); celula(tr, sinal(x.saldo), "num");
+      celula(tr, x.razao === null ? "poucas aberturas" : num(x.razao, 1), "num"); corpo.appendChild(tr);
+    });
+    marcarOrdem(tabRank, ordRank);
+  }
+  busca.addEventListener("input", function () { desenharTabRank(); });
+  tabelaOrdenavel(tabRank, ordRank, function () { desenharTabRank(); });
+
+  // ---------- 3. sobrevivência ----------
+  function desenharCoorte() {
+    var alvo = document.getElementById("graf-coorte");
+    // linhas: [coorte, abertos, 1 ano, 3 anos, 5 anos, ativos hoje]
+    var linhas = D.coorte.filter(function (c) { return c[2] !== null; });
+    var series = [[2, "1 ano", "#8FA0F0"], [3, "3 anos", "var(--cobalto)"], [4, "5 anos", "var(--tinta)"]];
+    var W = 640, H = 260, m = { e: 34, d: 12, t: 12, b: 26 };
+    var x0 = linhas[0][0], x1 = linhas[linhas.length - 1][0];
+    function X(a) { return m.e + (W - m.e - m.d) * (a - x0) / Math.max(1, x1 - x0); }
+    function Y(v) { return m.t + (H - m.t - m.b) * (1 - v / 100); }
+    var ns = "http://www.w3.org/2000/svg";
+    function s(tag, at) { var e = document.createElementNS(ns, tag); for (var k in at) e.setAttribute(k, at[k]); return e; }
+    var svg = s("svg", { viewBox: "0 0 " + W + " " + H, class: "linha-svg", role: "img", "aria-label": "Linhas de sobrevivência por ano de abertura; os valores estão também na dica de cada ponto" });
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      svg.appendChild(s("line", { x1: m.e, x2: W - m.d, y1: Y(v), y2: Y(v), class: "grade" }));
+      var t = s("text", { x: m.e - 6, y: Y(v) + 4, "text-anchor": "end", class: "rot" }); t.textContent = v + "%"; svg.appendChild(t);
+    });
+    linhas.forEach(function (l) {
+      if (l[0] % 2 && linhas.length > 9) return;
+      var t = s("text", { x: X(l[0]), y: H - 6, "text-anchor": "middle", class: "rot" }); t.textContent = l[0]; svg.appendChild(t);
+    });
+    series.forEach(function (se) {
+      var pts = linhas.filter(function (l) { return l[se[0]] !== null; });
+      svg.appendChild(s("path", { d: pts.map(function (l, i) { return (i ? "L" : "M") + X(l[0]).toFixed(1) + " " + Y(l[se[0]]).toFixed(1); }).join(""), class: "serie", stroke: se[2] }));
+      pts.forEach(function (l) {
+        var alvoP = s("circle", { cx: X(l[0]), cy: Y(l[se[0]]), r: 11, class: "alvo", tabindex: "0", "aria-label": "Abertos em " + l[0] + ", " + pct(l[se[0]]) + " sem baixa depois de " + se[1] });
+        svg.appendChild(alvoP);
+        svg.appendChild(s("circle", { cx: X(l[0]), cy: Y(l[se[0]]), r: 4, fill: se[2] }));
+        ligarDica(alvoP, function () { return ["Abertos em " + l[0] + " (" + num(l[1]) + ")", "Sem baixa depois de 1 ano: " + pct(l[2]), "Depois de 3 anos: " + pct(l[3]), "Depois de 5 anos: " + pct(l[4]), "Ativos hoje: " + pct(l[5])]; });
+      });
+    });
+    alvo.appendChild(svg);
+    legenda(document.getElementById("coorte-legenda"), series.map(function (se) { return { cor: se[2], texto: "sem baixa depois de " + se[1] }; }));
+  }
+  function desenharSecoes() {
+    // [secao, nome, abertos, % 3 anos, % mei]
+    var ul = document.getElementById("graf-secao");
+    var media = D.coorte.filter(function (c) { return c[0] >= 0; });
+    D.secao_sob.forEach(function (x) {
+      var li = el("li"), linha = el("div", "barra"); linha.tabIndex = 0;
+      linha.appendChild(el("span", "barra-nome", x[1]));
+      var trilho = el("span", "barra-trilho"), cheia = el("span", "barra-cheia");
+      cheia.style.transform = "scaleX(" + x[3] / 100 + ")"; trilho.appendChild(cheia); linha.appendChild(trilho);
+      linha.appendChild(el("span", "barra-valor", pct(x[3])));
+      linha.appendChild(el("span", "so-leitor", ". " + num(x[2]) + " abertos"));
+      ligarDica(linha, function () { return [x[1], num(x[2]) + " abertos", "Sem baixa após 3 anos: " + pct(x[3]), "MEI: " + pct(x[4]) + " dos abertos"]; });
+      li.appendChild(linha); ul.appendChild(li);
+    });
+  }
+  function desenharMei() {
+    var ul = document.getElementById("graf-mei");
+    D.mei.forEach(function (x) { // [grupo, abertos, % aberturas, sem baixa, % 3 anos, % ativos]
+      var li = el("li");
+      li.appendChild(el("span", null, x[0]));
+      var t = el("span", "trilho"), f = el("span"); f.style.width = x[4] + "%"; if (x[0] === "Não MEI") f.className = "abaixo";
+      t.appendChild(f); t.setAttribute("aria-hidden", "true"); li.appendChild(t);
+      li.appendChild(el("b", null, pct(x[4])));
+      li.appendChild(el("span", "so-leitor", " sem baixa após 3 anos, de " + num(x[1]) + " abertos"));
+      ul.appendChild(li);
+    });
+  }
+
+  // ---------- filtros ligados ----------
+  var resumo = document.getElementById("f-resumo"), limpar = document.getElementById("f-limpar");
+  function aplicar() {
+    var lista = porDivisao(), tot = lista.reduce(function (s, x) { return [s[0] + x.ab, s[1] + x.fe]; }, [0, 0]);
+    resumo.textContent = "";
+    resumo.appendChild(document.createTextNode("Mostrando " + nomeSetor() + " em " + textoFaixa() + ": "));
+    resumo.appendChild(el("strong", null, num(tot[0]) + " aberturas, " + num(tot[1]) + " baixas, saldo " + sinal(tot[0] - tot[1])));
+    resumo.appendChild(document.createTextNode("."));
+    limpar.hidden = !fSetor.value && fAno.value === PADRAO_ANO;
+    desenharLivro(); desenharRank();
+  }
+  fSetor.addEventListener("change", aplicar);
+  fAno.addEventListener("change", aplicar);
+  limpar.addEventListener("click", function () { fSetor.value = ""; fAno.value = PADRAO_ANO; aplicar(); fSetor.focus(); });
+
+  aplicar(); desenharCoorte(); desenharSecoes(); desenharMei();
+})();
+</script>
+</body>
+</html>

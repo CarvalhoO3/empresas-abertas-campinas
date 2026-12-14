@@ -1,0 +1,7 @@
+# zips da Receita, Parquet de Campinas (tem CNPJ) e o banco SQLite: base grande e com CNPJ, nunca versionar
+dados/
+__pycache__/
+.venv/
+linkedin.txt
+linkedin-imagem.png
+prints-v2/
